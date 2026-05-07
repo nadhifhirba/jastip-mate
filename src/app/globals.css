@@ -1,130 +1,168 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  --bg: #FAFAFA;
-  --surface: #FFFFFF;
-  --surface-warm: #F5F3EF;
-  --brand-red: #E60012;
-  --brand-red-hover: #CC0010;
-  --brand-teal: #00857C;
-  --text-primary: #1A1A1A;
-  --text-secondary: #6B6B6B;
-  --text-tertiary: #999999;
-  --border: #E5E0D8;
-  --border-light: #F0EDE8;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.08);
+  color-scheme: dark;
+  --bg: #0D0D0D;
+  --surface: #141414;
+  --surface-raised: #1A1A1A;
+  --border-hard: #262626;
+  --border-soft: rgba(255,255,255,0.04);
+  --text-primary: #F5F5F5;
+  --text-secondary: #808080;
+  --jp-red: #E60012;
+  --jp-teal: #00857C;
+  --jp-gold: #D4A853;
+  --jp-amber: #F5A623;
+  --font-display: var(--font-zen-kaku), "Zen Kaku Gothic New", system-ui;
+  --font-body: var(--font-noto-sans), "Noto Sans", system-ui;
 }
 
-html {
-  background: var(--bg);
-  scroll-behavior: smooth;
-}
-
+html { background: var(--bg); }
 body {
-  min-height: 100vh;
   background: var(--bg);
   color: var(--text-primary);
-  font-family: var(--font-noto-sans), "Noto Sans", system-ui, sans-serif;
-  text-rendering: optimizeLegibility;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
+::selection { background: var(--jp-red); color: white; }
 
-* {
-  border-color: var(--border-light);
-}
-
-::selection {
-  background: rgba(230, 0, 18, 0.15);
-  color: var(--brand-red);
-}
-
-/* Konbini shelf card */
+/* ── Shelf Card ── */
 .shelf-card {
   background: var(--surface);
-  border: 1px solid var(--border-light);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--border-hard);
+  transition: all 0.25s;
 }
-
 .shelf-card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-  border-color: var(--border);
+  border-color: var(--jp-red);
+  background: var(--surface-raised);
 }
 
-/* Barcode divider */
-.barcode-divider {
-  position: relative;
-  height: 1px;
-  background: var(--border-light);
-  margin: 2rem 0;
+/* ── Barcode Divider ── */
+.barcode-line {
+  display: flex;
+  gap: 2px;
+  height: 80px;
+  align-items: flex-end;
+  padding: 0 2px;
+}
+.barcode-line .bar {
+  background: var(--border-hard);
+  width: 2px;
+  border-radius: 1px;
 }
 
-.barcode-divider::before {
-  content: "";
-  position: absolute;
-  top: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 120px;
-  height: 9px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--text-primary) 0px,
-    var(--text-primary) 2px,
-    transparent 2px,
-    transparent 3px,
-    var(--text-primary) 3px,
-    var(--text-primary) 4px,
-    transparent 4px,
-    transparent 6px,
-    var(--text-primary) 6px,
-    var(--text-primary) 8px,
-    transparent 8px,
-    transparent 9px
-  );
-}
-
-/* Price tag style */
+/* ── Price Tag ── */
 .price-tag {
-  font-feature-settings: "tnum";
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--jp-red);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--jp-red);
 }
 
-/* Receipt footer */
-.receipt-footer {
-  background: var(--surface-warm);
-  border-top: 2px dashed var(--border);
-  font-size: 12px;
-  color: var(--text-tertiary);
+/* ── JP Vertical Label ── */
+.jp-label-v {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
 }
 
-/* Scanner line animation for loading */
-@keyframes scan-line {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
-}
-
-.scan-line-anim {
-  animation: scan-line 2s ease-in-out infinite;
-}
-
-/* Tool icon circle */
-.tool-icon-circle {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+/* ── Tool Icon ── */
+.tool-icon {
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease;
+  border: 1px solid var(--border-hard);
+  background: var(--surface-raised);
 }
 
-.shelf-card:hover .tool-icon-circle {
-  transform: scale(1.05);
+/* ── Hero Section ── */
+.hero-section {
+  position: relative;
+  border: 1px solid var(--border-hard);
+  background: var(--surface);
+  overflow: hidden;
+}
+.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: 
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 40px,
+      rgba(230, 0, 18, 0.02) 40px,
+      rgba(230, 0, 18, 0.02) 41px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Brutal Button ── */
+.btn-jp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--jp-red);
+  background: var(--jp-red);
+  color: white;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.btn-jp:hover {
+  background: #CC0010;
+  border-color: #CC0010;
+}
+.btn-jp-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-hard);
+}
+.btn-jp-outline:hover {
+  border-color: var(--text-primary);
+  background: var(--surface-raised);
+}
+
+/* ── Stat Badge ── */
+.stat-badge {
+  padding: 2px 10px;
+  border: 1px solid var(--border-hard);
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+}
+
+/* ── Marquee ── */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 20s linear infinite;
 }

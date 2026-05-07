@@ -1,177 +1,171 @@
 "use client";
 
-import { Calculator, Package, DollarSign, FileText, ArrowRight, Sparkles, ShieldCheck } from "lucide-react";
+import { Calculator, Package, DollarSign, FileText, ArrowRight, ShieldCheck, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 const tools = [
   {
     href: "/calculator",
     icon: Calculator,
-    bg: "#FFF0F0",
     color: "#E60012",
+    number: "01",
     title: "Kalkulator Bea Cukai",
-    desc: "Hitung pajak impor barang jastip real-time. Pantau batas $500 dan bea masuk otomatis.",
+    desc: "Hitung pajak impor real-time. Pantau batas $500 dan bea masuk otomatis sesuai PMK 34/2025.",
     stat: "PMK 34/2025",
   },
   {
     href: "/orders",
     icon: Package,
-    bg: "#F0F7F6",
     color: "#00857C",
+    number: "02",
     title: "Manajer Pesanan",
-    desc: "Lacak semua pesanan pelanggan dalam satu tempat. Tidak perlu lagi chat WhatsApp berantakan.",
+    desc: "Lacak semua pesanan dalam satu tempat. Offline-first — data tetap aman di browser Anda.",
     stat: "Offline-first",
   },
   {
     href: "/margin",
     icon: DollarSign,
-    bg: "#FFF8F0",
-    color: "#E67E00",
+    color: "#F5A623",
+    number: "03",
     title: "Kalkulator Margin",
-    desc: "Tentukan harga jual dari target keuntungan. Hitung mundur yang smart dan akurat.",
+    desc: "Tentukan harga jual dari target keuntungan. Kalkulasi mundur yang presisi dan transparan.",
     stat: "Real-time",
   },
   {
     href: "/summary",
     icon: FileText,
-    bg: "#F0F4FF",
     color: "#3B6FE6",
+    number: "04",
     title: "Ringkasan Perjalanan",
-    desc: "Generate ringkasan pesanan per pelanggan. Format rapi, siap kirim ke WhatsApp.",
+    desc: "Generate ringkasan pesanan per pelanggan. Format rapi — satu tap langsung kirim WhatsApp.",
     stat: "One tap share",
   },
 ];
 
 export default function Home() {
   return (
-    <div className="space-y-10">
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-white p-8 shadow-sm ring-1 ring-[#E5E0D8] sm:p-12">
-        <div className="relative z-10 max-w-2xl space-y-5">
-          {/* Badge */}
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F0] px-3 py-1 text-xs font-bold text-[#E60012]">
-            <Sparkles className="h-3 w-3" />
-            Gratis · Offline-First
-          </span>
+    <div className="space-y-16">
+      {/* ═══ HERO ═══ */}
+      <section className="hero-section p-8 sm:p-14">
+        <div className="relative z-10 max-w-3xl space-y-6">
+          {/* Badge row */}
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="price-tag">GRATIS</span>
+            <span className="price-tag" style={{ borderColor: "var(--jp-teal)", color: "var(--jp-teal)" }}>
+              OFFLINE-FIRST
+            </span>
+          </div>
 
-          {/* Title */}
+          {/* Massive headline */}
           <h1
-            className="text-4xl font-black leading-[1.1] tracking-tight sm:text-5xl"
+            className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
             style={{ fontFamily: "var(--font-zen-kaku)" }}
           >
-            Tools lengkap untuk{" "}
-            <span className="text-[#E60012]">personal shopper</span> Indonesia
+            Tools lengkap{" "}
+            <span className="text-[#E60012]">personal shopper</span>
+            <br />
+            dalam satu dashboard
           </h1>
 
-          <p className="text-base leading-relaxed text-[#6B6B6B] sm:text-lg">
-            Hitung bea cukai, kelola pesanan, atur margin — semua dalam satu
-            tempat. Tanpa daftar, tanpa server. Data Anda tetap di browser.
+          <p className="max-w-xl text-sm leading-relaxed text-[#808080] sm:text-base">
+            Hitung bea cukai, kelola pesanan, atur margin. Tanpa daftar, tanpa server. 
+            Dibuat untuk komunitas jastip Indonesia.
           </p>
 
-          {/* Quick CTA */}
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href="/calculator"
-              className="inline-flex items-center gap-2 rounded-full bg-[#E60012] px-6 py-3 text-sm font-bold text-white shadow-sm shadow-red-200 transition-all hover:bg-[#CC0010] hover:shadow-md"
-            >
+          {/* CTA row */}
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link href="/calculator" className="btn-jp">
               <Calculator className="h-4 w-4" />
-              Mulai Hitung Bea Cukai
+              Mulai Hitung
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              href="/orders"
-              className="inline-flex items-center gap-2 rounded-full border border-[#E5E0D8] bg-white px-6 py-3 text-sm font-bold text-[#1A1A1A] transition-all hover:bg-[#F5F3EF] hover:shadow-sm"
-            >
+            <Link href="/orders" className="btn-jp btn-jp-outline">
               <Package className="h-4 w-4" />
               Kelola Pesanan
             </Link>
           </div>
 
           {/* Trust signals */}
-          <div className="flex flex-wrap gap-4 pt-4 text-xs text-[#999]">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex flex-wrap gap-6 pt-4 text-[10px] font-bold uppercase tracking-[0.1em] text-[#404040]">
+            <span className="flex items-center gap-2">
               <ShieldCheck className="h-3.5 w-3.5 text-[#00857C]" />
               Data Tersimpan Lokal
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <ShieldCheck className="h-3.5 w-3.5 text-[#00857C]" />
-              PMK 34/2025 Compliant
+              PMK 34/2025
             </span>
           </div>
         </div>
 
-        {/* Decorative element — barcode */}
+        {/* Right side — barcode art */}
         <div className="absolute bottom-8 right-8 hidden lg:block">
-          <div className="flex gap-[3px]">
-            {[4, 2, 6, 1, 3, 5, 2, 8, 4, 1, 3, 7, 2, 5, 1, 4, 3, 6, 2, 2].map(
-              (w, i) => (
-                <div
-                  key={i}
-                  className="bg-[#E5E0D8]"
-                  style={{ width: `${w * 2}px`, height: "120px", borderRadius: "1px" }}
-                />
-              )
-            )}
+          <div className="barcode-line">
+            {[4,2,6,1,8,3,5,2,7,4,1,9,3,6,2,5,1,8,4,2,3,7].map((h, i) => (
+              <div key={i} className="bar" style={{ height: `${h * 8}px` }} />
+            ))}
           </div>
-          <p className="mt-2 text-center font-mono text-[10px] tracking-[0.2em] text-[#CCC]">
-            4 901234 567890
-          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="text-[10px] font-black tracking-[0.3em] text-[#404040]">JASTIP</span>
+            <span className="text-[9px] text-[#333]">4 901234 567890</span>
+          </div>
         </div>
       </section>
 
-      {/* ── Tool Grid ── */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-3">
+      {/* ═══ TOOL GRID ═══ */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-3 px-1">
           <h2
-            className="text-lg font-black tracking-tight"
+            className="text-sm font-black uppercase tracking-[0.15em] text-[#808080]"
             style={{ fontFamily: "var(--font-zen-kaku)" }}
           >
             Pilih Tools
           </h2>
-          <span className="rounded-full bg-[#F5F3EF] px-2.5 py-0.5 text-[11px] font-bold text-[#999]">
-            {tools.length}
-          </span>
+          <span className="stat-badge">{tools.length}</span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {tools.map((tool) => {
             const Icon = tool.icon;
             return (
               <Link
                 key={tool.href}
                 href={tool.href}
-                className="shelf-card group flex flex-col gap-4 p-6"
+                className="shelf-card group flex flex-col gap-5 p-6"
               >
+                {/* Top row: number + icon + stat */}
                 <div className="flex items-start justify-between">
-                  <div
-                    className="tool-icon-circle"
-                    style={{ backgroundColor: tool.bg }}
-                  >
-                    <Icon
-                      className="h-6 w-6"
-                      style={{ color: tool.color }}
-                    />
+                  <div className="flex items-center gap-4">
+                    <span
+                      className="text-xl font-black tracking-tighter text-[#262626]"
+                      style={{ fontFamily: "var(--font-zen-kaku)" }}
+                    >
+                      {tool.number}
+                    </span>
+                    <div className="tool-icon" style={{ borderColor: `${tool.color}30` }}>
+                      <Icon className="h-5 w-5" style={{ color: tool.color }} />
+                    </div>
                   </div>
-                  <span className="rounded-full bg-[#F5F3EF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#BBB]">
-                    {tool.stat}
-                  </span>
+                  <span className="stat-badge">{tool.stat}</span>
                 </div>
 
-                <div className="space-y-1.5">
+                {/* Title + desc */}
+                <div className="space-y-2">
                   <h3
-                    className="text-base font-black leading-tight tracking-tight"
+                    className="text-base font-black leading-tight tracking-tight sm:text-lg"
                     style={{ fontFamily: "var(--font-zen-kaku)" }}
                   >
                     {tool.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#6B6B6B]">
+                  <p className="text-sm leading-relaxed text-[#808080] line-clamp-2">
                     {tool.desc}
                   </p>
                 </div>
 
-                <div className="mt-auto flex items-center gap-1.5 text-xs font-bold text-[#BBB] transition-colors group-hover:text-[#E60012]">
+                {/* Bottom action */}
+                <div className="mt-auto flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-[#404040] transition-colors group-hover:text-[#E60012]">
                   <span>Buka</span>
-                  <ArrowRight className="h-3 w-3" />
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </div>
               </Link>
             );
@@ -179,36 +173,42 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Barcode Divider ── */}
-      <div className="barcode-divider" />
+      {/* ═══ BARCODE DIVIDER ═══ */}
+      <div className="flex flex-col items-center gap-3 py-4">
+        <div className="barcode-line justify-center" style={{ height: 48 }}>
+          {[2,5,3,7,1,4,6,2,8,3,5,1,9,4,2,6,3,7,1,8,4,2,5,3,6].map((h, i) => (
+            <div key={i} className="bar" style={{ height: `${h * 5}px`, background: "#1A1A1A" }} />
+          ))}
+        </div>
+        <span className="text-[9px] font-black tracking-[0.4em] text-[#1A1A1A]">JASTIPMATE</span>
+      </div>
 
-      {/* ── Bottom Info ── */}
-      <section className="grid gap-4 sm:grid-cols-3">
-        <div className="shelf-card p-5 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#BBB]">
-            Tanpa Daftar
-          </p>
-          <p className="mt-1 text-sm text-[#6B6B6B]">
-            Langsung pakai. Tidak perlu akun.
-          </p>
-        </div>
-        <div className="shelf-card p-5 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#BBB]">
-            Offline-First
-          </p>
-          <p className="mt-1 text-sm text-[#6B6B6B]">
-            Data Anda tetap di browser lokal.
-          </p>
-        </div>
-        <div className="shelf-card p-5 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#BBB]">
-            Selalu Gratis
-          </p>
-          <p className="mt-1 text-sm text-[#6B6B6B]">
-            Tools untuk komunitas jastip Indonesia.
-          </p>
-        </div>
+      {/* ═══ BOTTOM: FEATURE CARDS ═══ */}
+      <section className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: "TANPA DAFTAR", desc: "Langsung pakai. Tidak perlu akun atau login.", icon: "01" },
+          { label: "OFFLINE-FIRST", desc: "Data Anda tetap di browser. Privasi terjaga.", icon: "02" },
+          { label: "SELALU GRATIS", desc: "Dibuat untuk komunitas jastip Indonesia.", icon: "03" },
+        ].map((item) => (
+          <div key={item.label} className="shelf-card flex flex-col gap-3 p-6">
+            <span
+              className="text-2xl font-black tracking-tighter text-[#1A1A1A]"
+              style={{ fontFamily: "var(--font-zen-kaku)" }}
+            >
+              {item.icon}
+            </span>
+            <h4
+              className="text-xs font-black uppercase tracking-[0.15em] text-[#808080]"
+              style={{ fontFamily: "var(--font-zen-kaku)" }}
+            >
+              {item.label}
+            </h4>
+            <p className="text-sm text-[#666]">{item.desc}</p>
+          </div>
+        ))}
       </section>
+
+      <div className="h-8" />
     </div>
   );
 }
