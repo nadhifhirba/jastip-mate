@@ -37,11 +37,11 @@ export default function CalculatorPage() {
   };
 
   return (
-    <div className="page">
+    <div className="page page--calc">
       <div className="page-head">
         <div className="page-head__row">
           <h1 className="page-title">Kalkulator bea cukai</h1>
-          <p className="label">Batas bebas bea $500 per penumpang</p>
+          <p className="label page-head__eyebrow">Batas bebas bea $500 per penumpang</p>
         </div>
         <p className="lede">Masukkan harga dari nota, bea masuk dan pajaknya dihitung otomatis.</p>
       </div>

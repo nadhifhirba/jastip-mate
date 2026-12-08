@@ -1,7 +1,3 @@
-/* Hallmark · shape: receipt ledger · genre: modern-minimal · theme: custom (route B-nota-toko) · job: try · idea: "A Japanese shop receipt, translated line by line into rupiah." · vibe: "thermal ink, highlighter, counter paper"
- * paper: oklch(98.2% 0.004 95) · accent: oklch(93.5% 0.205 106) · display: JetBrains Mono · body: JetBrains Mono · hero: Ledge, type left, tilted receipt right · nav: wordmark left, four plain links right, dashed rule under · footer: receipt foot line, no columns · imagery: the built receipt, no photographs · signature: the translated receipt with a handwritten ongkir note
- * axes: paper/mono-mono/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E5 S5 R4 V5 · weakest: P, the receipt could read as a card; the page repeats it as line items and a totals foot so it carries the task, not the decor */
 @import "tailwindcss";
 
 @theme {
@@ -18,6 +14,7 @@
   --color-rule: oklch(78% 0.012 88);
   --color-rule-strong: oklch(55% 0.014 86);
   --color-accent: oklch(93.5% 0.205 106);
+  --color-accent-2: oklch(96.5% 0.17 106);
   --color-accent-ink: oklch(20% 0.008 80);
   --color-focus: oklch(52% 0.16 104);
 }
@@ -125,9 +122,10 @@ textarea {
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
   border-radius: 0;
+  box-shadow: 0 0 0 4px var(--color-accent);
 }
 
 .sr-only {
@@ -180,7 +178,7 @@ textarea {
   display: grid;
   gap: var(--space-xs);
   padding-bottom: var(--space-lg);
-  border-bottom: 1px solid var(--color-rule);
+  border-bottom: 1px dashed var(--color-rule-strong);
   margin-bottom: var(--space-xl);
 }
 
@@ -192,11 +190,49 @@ textarea {
   gap: var(--space-sm) var(--space-lg);
 }
 
+.page-head__row--tight {
+  justify-content: flex-start;
+  gap: var(--space-2xs) var(--space-sm);
+}
+
+.page-head__count {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
 .split {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: var(--space-xl);
   align-items: start;
+}
+
+/* The calculator is one narrow receipt pair, not a dashboard: the card edges stay
+   inside a 940px column and the head note lands on the form card's right edge. */
+.page--calc .page-head,
+.page--calc .split {
+  max-width: 940px;
+  margin-inline: auto;
+}
+
+.page--calc .split {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+}
+
+.page--calc .page-head__row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: var(--space-2xs) var(--space-xl);
+  align-items: baseline;
+}
+
+.page--calc .page-head__eyebrow {
+  grid-column: 1;
+  justify-self: end;
+  text-align: right;
+  color: var(--color-ink-2);
 }
 
 /* ── Type ─────────────────────────────────────────────────────────────── */
@@ -262,6 +298,14 @@ textarea {
   font-size: var(--text-micro);
   line-height: 1.45;
   color: var(--color-muted);
+}
+
+.hint {
+  font-size: var(--text-label);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  max-width: 56ch;
+  text-wrap: pretty;
 }
 
 .num {
@@ -400,50 +444,61 @@ textarea {
   gap: var(--space-xs);
   min-height: 44px;
   padding: var(--space-xs) var(--space-lg);
-  border: 1px solid var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 4px 4px 0 var(--color-ink);
   font-size: var(--text-label);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
 }
 
 .btn:hover {
-  background: var(--color-ink-2);
-  border-color: var(--color-ink-2);
+  background: var(--color-accent-2);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--color-ink);
 }
 
 .btn:active {
-  transform: translateY(1px);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-ink);
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
   cursor: not-allowed;
-  background: var(--color-rule-strong);
+  background: var(--color-rule);
   border-color: var(--color-rule-strong);
-  color: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .btn--ghost {
-  background: transparent;
+  background: var(--color-paper);
   color: var(--color-ink);
-  border-color: var(--color-rule-strong);
+  box-shadow: none;
 }
 
 .btn--ghost:hover {
   background: var(--color-paper-2);
-  border-color: var(--color-ink);
-  color: var(--color-ink);
+  transform: none;
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+
+.btn--ghost:active {
+  background: var(--color-paper-3);
+  box-shadow: none;
 }
 
 .btn--ghost:disabled {
   background: transparent;
   color: var(--color-muted);
   border-color: var(--color-rule);
+  box-shadow: none;
 }
 
 .btn--small {
@@ -626,7 +681,7 @@ textarea {
 
 .ledger {
   margin-top: var(--space-lg);
-  border-top: 1px solid var(--color-rule);
+  border-top: 1px dashed var(--color-rule-strong);
 }
 
 .ledger__row {
@@ -635,7 +690,7 @@ textarea {
   align-items: baseline;
   gap: var(--space-sm) var(--space-lg);
   padding-block: var(--space-md);
-  border-bottom: 1px solid var(--color-rule);
+  border-bottom: 1px dashed var(--color-rule);
   transition: background-color var(--dur-micro) var(--ease-out);
 }
 
@@ -666,8 +721,9 @@ textarea {
 }
 
 .ledger__meta {
-  font-size: var(--text-label);
-  color: var(--color-muted);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: var(--color-ink-2);
   white-space: nowrap;
 }
 
@@ -748,13 +804,13 @@ textarea {
   width: 100%;
   min-height: 44px;
   padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-rule-strong);
+  border: 2px solid var(--color-ink);
   background: var(--color-paper);
   color: var(--color-ink);
   font-size: 1rem;
   line-height: 1.4;
   border-radius: 0;
-  transition: background-color var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
 }
 
 .input::placeholder {
@@ -762,10 +818,17 @@ textarea {
   opacity: 1;
 }
 
+.input:hover,
+.select:hover {
+  background: var(--color-paper-2);
+}
+
 .input:focus-visible,
 .select:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-accent);
+  background: var(--color-paper);
 }
 
 .input:disabled,
@@ -792,8 +855,8 @@ textarea {
   top: 50%;
   width: 8px;
   height: 8px;
-  border-right: 1.5px solid var(--color-ink);
-  border-bottom: 1.5px solid var(--color-ink);
+  border-right: 2px solid var(--color-ink);
+  border-bottom: 2px solid var(--color-ink);
   transform: translateY(-70%) rotate(45deg);
   pointer-events: none;
 }
@@ -900,7 +963,9 @@ textarea {
 /* ── Order rows ───────────────────────────────────────────────────────── */
 
 .orders {
-  border-top: 1px solid var(--color-rule);
+  --perforation: radial-gradient(circle, var(--color-rule-strong) 1.5px, transparent 2px);
+  padding-top: var(--space-2xs);
+  background: var(--perforation) top left / 10px 4px repeat-x;
 }
 
 .order {
@@ -908,8 +973,8 @@ textarea {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto auto;
   align-items: center;
   gap: var(--space-sm) var(--space-lg);
-  padding-block: var(--space-md);
-  border-bottom: 1px solid var(--color-rule);
+  padding-block: var(--space-sm) var(--space-md);
+  background: var(--perforation) bottom left / 10px 4px repeat-x;
 }
 
 .order__who {
@@ -937,6 +1002,8 @@ textarea {
 .order__status {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
   min-height: 40px;
   padding: var(--space-2xs) var(--space-sm);
   border: 1px solid var(--color-rule-strong);
@@ -978,20 +1045,26 @@ textarea {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--color-muted);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-paper);
+  color: var(--color-ink-2);
   cursor: pointer;
-  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
 }
 
 .icon-btn:hover {
   color: var(--color-ink);
-  border-color: var(--color-rule-strong);
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
 }
 
 .icon-btn:active {
-  background: var(--color-paper-2);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .icon-btn:disabled {
@@ -1202,6 +1275,17 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .page--calc .split,
+  .page--calc .page-head__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page--calc .page-head__eyebrow {
+    grid-column: 1;
+    justify-self: start;
+    text-align: left;
+  }
+
   .hero {
     padding-block: var(--space-xl) var(--space-2xl);
   }
@@ -1219,13 +1303,36 @@ textarea {
     grid-column: 1 / -1;
   }
 
+  .ledger__meta {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+
   .order {
     grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: var(--space-xs);
+    grid-template-areas:
+      "who icon"
+      "money status";
+    gap: var(--space-xs) var(--space-md);
+    padding-block: var(--space-md);
+  }
+
+  .order__who {
+    grid-area: who;
   }
 
   .order__money {
-    grid-column: 1;
+    grid-area: money;
+  }
+
+  .order__status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .icon-btn {
+    justify-self: end;
   }
 }
 
@@ -1236,22 +1343,32 @@ textarea {
 
   .site-head__inner {
     gap: var(--space-2xs);
+    padding-bottom: var(--space-2xs);
   }
 
   .nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
     gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
+    border-top: 1px dashed var(--color-rule-strong);
   }
 
   .nav__link {
-    padding-inline: var(--space-xs);
+    justify-content: center;
+    min-height: 48px;
+    padding-inline: var(--space-2xs);
+    border-bottom: 2px solid transparent;
+    border-left: 1px dashed var(--color-rule);
     font-size: 0.8125rem;
   }
 
-  .nav::-webkit-scrollbar {
-    display: none;
+  .nav__link:first-child {
+    border-left: 0;
+  }
+
+  .nav__link[aria-current="page"] {
+    border-bottom-color: var(--color-ink);
   }
 
   .form__grid {
@@ -1288,5 +1405,22 @@ textarea {
   .check input {
     width: 22px;
     height: 22px;
+  }
+
+  .page--calc .page-head__row {
+    gap: var(--space-3xs);
+  }
+
+  .page--calc .page-head__eyebrow {
+    line-height: 1.15;
+  }
+
+  .ledger__name {
+    font-size: 1.125rem;
+  }
+
+  .ledger__desc {
+    font-size: 1rem;
+    font-weight: 500;
   }
 }

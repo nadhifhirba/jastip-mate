@@ -80,9 +80,9 @@ export default function OrdersPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <div className="page-head__row">
+        <div className="page-head__row page-head__row--tight">
           <h1 className="page-title">Pesanan</h1>
-          <p className="label">
+          <p className="page-head__count num">
             {orders.length === 0 ? "Belum ada pesanan" : `${orders.length} pesanan tercatat`}
           </p>
         </div>
@@ -334,7 +334,7 @@ export default function OrdersPage() {
               );
             })}
           </ul>
-          <p className="micro" style={{ marginTop: "var(--space-sm)" }}>
+          <p className="hint" style={{ marginTop: "var(--space-sm)" }}>
             Klik label status untuk memindahkan pesanan: Pending, Dibeli, Diantar.
           </p>
         </>
