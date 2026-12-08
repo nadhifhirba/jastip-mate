@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { DollarSign } from "lucide-react";
+
+const formatIDR = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
 export default function MarginPage() {
   const [cost, setCost] = useState("");
@@ -18,73 +19,143 @@ export default function MarginPage() {
   const feeAmount = Math.round(subtotal * (f / 100));
   const total = subtotal + feeAmount;
 
-  const formatIDR = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
+  const fields = [
+    {
+      id: "cost",
+      label: "Harga barang (rupiah)",
+      hint: "Harga beli di toko Jepang, sudah jadi rupiah",
+      value: cost,
+      set: setCost,
+    },
+    {
+      id: "profit",
+      label: "Target keuntungan (rupiah)",
+      hint: "Untung yang Anda ambil per barang",
+      value: profit,
+      set: setProfit,
+    },
+    {
+      id: "tax",
+      label: "Perkiraan pajak per barang",
+      hint: "Ambil dari kalkulator bea cukai",
+      value: tax,
+      set: setTax,
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      <h2 className="page-title font-mono">Kalkulator Margin</h2>
-      <p className="font-mono text-xs text-[#A3A39C]">Hitung mundur: dari target keuntungan ke harga jual final.</p>
-
-      <div className="space-y-4 rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-        {[
-          { label: "Harga Barang (IDR)", value: cost, set: setCost, hint: "Harga beli dalam rupiah" },
-          { label: "Target Keuntungan (IDR)", value: profit, set: setProfit, hint: "Berapa untung yang diinginkan?" },
-          { label: "Estimasi Pajak per Item (IDR)", value: tax, set: setTax, hint: "Dari kalkulator bea cukai" },
-        ].map((field) => (
-          <div key={field.label}>
-            <label className="mb-1 block font-mono text-xs text-[#9A9A93]">{field.label}</label>
-            <input
-              type="number"
-              value={field.value}
-              onChange={(e) => field.set(e.target.value)}
-              placeholder={field.hint}
-              className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-accent focus:outline-none"
-            />
-          </div>
-        ))}
-        <div>
-          <label className="mb-1 block font-mono text-xs text-[#9A9A93]">Biaya Platform (%)</label>
-          <input
-            type="number"
-            value={fee}
-            onChange={(e) => setFee(e.target.value)}
-            className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-200 focus:border-accent focus:outline-none"
-          />
+    <div className="page">
+      <div className="page-head">
+        <div className="page-head__row">
+          <h1 className="page-title">Kalkulator margin</h1>
+          <p className="label">Hitung mundur dari target untung</p>
         </div>
+        <p className="lede">Tentukan untung yang Anda mau, lalu lihat harga jual yang masuk akal.</p>
       </div>
 
-      {c > 0 && (
-        <div role="status" aria-live="polite" className="rounded-lg border border-accent/30 bg-zinc-950 p-4 space-y-2">
-          <div className="flex justify-between font-mono text-sm">
-            <span className="text-[#9A9A93]">Harga Barang</span>
-            <span className="text-zinc-200">{formatIDR(c)}</span>
-          </div>
-          {t > 0 && (
-            <div className="flex justify-between font-mono text-sm">
-              <span className="text-[#9A9A93]">Pajak</span>
-              <span className="text-zinc-200">{formatIDR(t)}</span>
+      <div className="split">
+        <div className="form">
+          {fields.map((field) => (
+            <div className="field" key={field.id}>
+              <label className="field__label" htmlFor={field.id}>
+                {field.label}
+              </label>
+              <input
+                id={field.id}
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                value={field.value}
+                onChange={(e) => field.set(e.target.value)}
+                placeholder={field.hint}
+              />
             </div>
-          )}
-          <div className="flex justify-between font-mono text-sm">
-            <span className="text-[#9A9A93]">Margin Keuntungan</span>
-            <span className="text-green-400">{formatIDR(p)}</span>
+          ))}
+
+          <div className="field">
+            <label className="field__label" htmlFor="fee">
+              Biaya platform (persen)
+            </label>
+            <input
+              id="fee"
+              className="input"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              value={fee}
+              onChange={(e) => setFee(e.target.value)}
+            />
           </div>
-          {f > 0 && (
-            <div className="flex justify-between font-mono text-sm">
-              <span className="text-[#9A9A93]">Biaya Platform ({f}%)</span>
-              <span className="text-zinc-200">{formatIDR(feeAmount)}</span>
-            </div>
-          )}
-          <hr className="border-zinc-800" />
-          <div className="flex justify-between font-mono text-lg font-bold">
-            <span className="text-accent">Harga Jual Final</span>
-            <span className="text-accent">{formatIDR(total)}</span>
-          </div>
-          <p className="font-mono text-[10px] text-zinc-600 text-center mt-2">
-            Quote harga ini ke pelanggan Anda
+
+          <p className="micro">
+            Biaya platform dihitung dari harga barang, pajak, dan untung, bukan dari harga jual.
           </p>
         </div>
-      )}
+
+        <div className="receipt">
+          <div className="receipt__head">
+            <p className="receipt__store">Penawaran</p>
+            <p className="receipt__meta">
+              Harga jual ke pelanggan
+              <br />
+              biaya platform {f}%
+            </p>
+          </div>
+
+          <hr className="receipt__rule" />
+
+          {c > 0 ? (
+            <div className="result">
+              <div className="result__rows">
+                <p className="result__row">
+                  <span>Harga barang</span>
+                  <span className="num">{formatIDR(c)}</span>
+                </p>
+                {t > 0 && (
+                  <p className="result__row">
+                    <span>Pajak</span>
+                    <span className="num">{formatIDR(t)}</span>
+                  </p>
+                )}
+                <p className="result__row">
+                  <span>Margin keuntungan</span>
+                  <span className="num">{formatIDR(p)}</span>
+                </p>
+                {f > 0 && (
+                  <p className="result__row">
+                    <span>Biaya platform {f}%</span>
+                    <span className="num">{formatIDR(feeAmount)}</span>
+                  </p>
+                )}
+                <p className="result__row result__row--final">
+                  <span>Harga jual</span>
+                  <span className="num">{formatIDR(total)}</span>
+                </p>
+              </div>
+
+              <p className="hand result__hand">kirim angka ini ke pelanggan</p>
+
+              <p className="micro">
+                Selama harga jual di atas {formatIDR(subtotal)}, untung Anda masih utuh.
+              </p>
+            </div>
+          ) : (
+            <div className="empty" style={{ border: 0, padding: "var(--space-lg) 0" }}>
+              <p className="empty__title">Belum ada harga.</p>
+              <p className="empty__line">
+                Isi harga barang di kolom kiri. Pajak dan biaya platform boleh dikosongkan dulu.
+              </p>
+            </div>
+          )}
+
+          <p className="receipt__foot">
+            <span>Dihitung di browser</span>
+            <span>Tanpa simpan</span>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,214 +1,150 @@
-"use client";
-
-import { Calculator, Package, DollarSign, FileText, ArrowRight, ShieldCheck, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 const tools = [
   {
     href: "/calculator",
-    icon: Calculator,
-    color: "#E60012",
-    number: "01",
-    title: "Kalkulator Bea Cukai",
-    desc: "Hitung pajak impor real-time. Pantau batas $500 dan bea masuk otomatis sesuai PMK 34/2025.",
-    stat: "PMK 34/2025",
+    name: "Kalkulator bea cukai",
+    desc: "Batas $500, bea masuk, PPN, dan PPh.",
+    meta: "PMK 34/2025",
   },
   {
     href: "/orders",
-    icon: Package,
-    color: "#3FB3A9",
-    number: "02",
-    title: "Manajer Pesanan",
-    desc: "Lacak semua pesanan dalam satu tempat. Data tersimpan di browser, bukan di server.",
-    stat: "Offline-first",
+    name: "Pesanan",
+    desc: "Catat pesanan pelanggan, ubah statusnya.",
+    meta: "Data lokal",
   },
   {
     href: "/margin",
-    icon: DollarSign,
-    color: "#F5A623",
-    number: "03",
-    title: "Kalkulator Margin",
-    desc: "Tentukan harga jual dari target keuntungan. Kalkulasi mundur yang presisi dan transparan.",
-    stat: "Real-time",
+    name: "Margin",
+    desc: "Hitung harga jual dari target untung.",
+    meta: "Hitung mundur",
   },
   {
     href: "/summary",
-    icon: FileText,
-    color: "#3B6FE6",
-    number: "04",
-    title: "Ringkasan Perjalanan",
-    desc: "Generate ringkasan pesanan per pelanggan. Format rapi — satu tap langsung kirim WhatsApp.",
-    stat: "One tap share",
+    name: "Ringkasan",
+    desc: "Rekap per pelanggan, siap dikirim.",
+    meta: "Salin teks",
   },
 ];
 
 export default function Home() {
   return (
-    <div className="space-y-16">
-      {/* ═══ HERO ═══ */}
-      <section className="hero-section p-8 sm:p-14">
-        <div className="relative z-10 max-w-3xl space-y-6">
-          {/* Badge row */}
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="price-tag">GRATIS</span>
-            <span className="price-tag" style={{ borderColor: "var(--jp-teal)", color: "var(--jp-teal)" }}>
-              OFFLINE-FIRST
-            </span>
-          </div>
-
-          {/* Massive headline */}
-          <h2
-            className="display-title text-4xl sm:text-5xl lg:text-6xl"
-            style={{ fontFamily: "var(--font-zen-kaku)" }}
-          >
-            Tools lengkap{" "}
-            <span className="text-[#FF6B6B]">personal shopper</span>
-            <br />
-            dalam satu dashboard
-          </h2>
-
-          <p className="max-w-xl text-sm leading-relaxed text-[#9A9A93] sm:text-base">
-            Hitung bea cukai, kelola pesanan, atur margin. Tanpa daftar, tanpa server. 
-            Dibuat untuk komunitas jastip Indonesia.
-          </p>
-
-          {/* CTA row */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link href="/calculator" className="btn-jp">
-              <Calculator className="h-4 w-4" />
-              Mulai Hitung
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/orders" className="btn-jp btn-jp-outline">
-              <Package className="h-4 w-4" />
-              Kelola Pesanan
-            </Link>
-          </div>
-
-          {/* Trust signals */}
-          <div className="flex flex-wrap gap-6 pt-4 text-[10px] font-bold uppercase tracking-[0.1em] text-[#9A9A93]">
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#3FB3A9]" />
-              Data Tersimpan Lokal
-            </span>
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#3FB3A9]" />
-              PMK 34/2025
-            </span>
-          </div>
-        </div>
-
-        {/* Right side — barcode art */}
-        <div className="absolute bottom-8 right-8 hidden lg:block">
-          <div className="barcode-line">
-            {[4,2,6,1,8,3,5,2,7,4,1,9,3,6,2,5,1,8,4,2,3,7].map((h, i) => (
-              <div key={i} className="bar" style={{ height: `${h * 8}px` }} />
-            ))}
-          </div>
-          <div className="mt-3 flex items-center gap-3">
-            <span className="text-[10px] font-black tracking-[0.3em] text-[#9A9A93]">JASTIP</span>
-            <span className="text-[9px] text-[#8A8A85]">4 901234 567890</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ TOOL GRID ═══ */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-3 px-1">
-          <h2
-            className="text-sm font-black uppercase tracking-[0.15em] text-[#9A9A93]"
-            style={{ fontFamily: "var(--font-zen-kaku)" }}
-          >
-            Pilih Tools
-          </h2>
-          <span className="stat-badge">{tools.length}</span>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {tools.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <Link
-                key={tool.href}
-                href={tool.href}
-                className="shelf-card group flex flex-col gap-5 p-6"
-              >
-                {/* Top row: number + icon + stat */}
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-4">
-                    <span
-                      className="text-xl font-black tracking-tighter text-[#8A8A85]"
-                      style={{ fontFamily: "var(--font-zen-kaku)" }}
-                    >
-                      {tool.number}
-                    </span>
-                    <div className="tool-icon" style={{ borderColor: `${tool.color}30` }}>
-                      <Icon className="h-5 w-5" style={{ color: tool.color }} />
-                    </div>
-                  </div>
-                  <span className="stat-badge">{tool.stat}</span>
-                </div>
-
-                {/* Title + desc */}
-                <div className="space-y-2">
-                  <h3
-                    className="text-base font-black leading-tight tracking-tight sm:text-lg"
-                    style={{ fontFamily: "var(--font-zen-kaku)" }}
-                  >
-                    {tool.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-[#9A9A93] line-clamp-2">
-                    {tool.desc}
-                  </p>
-                </div>
-
-                {/* Bottom action */}
-                <div className="mt-auto flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-[#9A9A93] transition-colors group-hover:text-[#FF6B6B]">
-                  <span>Buka</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </div>
+    <>
+      <section className="hero">
+        <div className="hero__grid">
+          <div className="hero__copy">
+            <h1 className="display rise" style={{ "--i": 0 } as CSSProperties}>
+              Struk toko Jepang, harga rupiah.
+            </h1>
+            <p className="lede rise" style={{ "--i": 1, marginTop: "var(--space-lg)" } as CSSProperties}>
+              Hitung bea cukai, fee, dan margin jastip dari satu nota.
+            </p>
+            <div className="hero__actions rise" style={{ "--i": 2 } as CSSProperties}>
+              <Link href="/calculator" className="btn">
+                Mulai hitung
               </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ═══ BARCODE DIVIDER ═══ */}
-      <div className="flex flex-col items-center gap-3 py-4">
-        <div className="barcode-line justify-center" style={{ height: 48 }}>
-          {[2,5,3,7,1,4,6,2,8,3,5,1,9,4,2,6,3,7,1,8,4,2,5,3,6].map((h, i) => (
-            <div key={i} className="bar" style={{ height: `${h * 5}px`, background: "#1A1A1A" }} />
-          ))}
-        </div>
-        <span className="text-[9px] font-black tracking-[0.4em] text-[#8A8A85]">JASTIPMATE</span>
-      </div>
-
-      {/* ═══ BOTTOM: FEATURE CARDS ═══ */}
-      <section className="grid gap-3 sm:grid-cols-3">
-        {[
-          { label: "TANPA DAFTAR", desc: "Langsung pakai. Tidak perlu akun atau login.", icon: "01" },
-          { label: "OFFLINE-FIRST", desc: "Data Anda tetap di browser. Privasi terjaga.", icon: "02" },
-          { label: "SELALU GRATIS", desc: "Dibuat untuk komunitas jastip Indonesia.", icon: "03" },
-        ].map((item) => (
-          <div key={item.label} className="shelf-card flex flex-col gap-3 p-6">
-            <span
-              className="text-2xl font-black tracking-tighter text-[#8A8A85]"
-              style={{ fontFamily: "var(--font-zen-kaku)" }}
-            >
-              {item.icon}
-            </span>
-            <h4
-              className="text-xs font-black uppercase tracking-[0.15em] text-[#9A9A93]"
-              style={{ fontFamily: "var(--font-zen-kaku)" }}
-            >
-              {item.label}
-            </h4>
-            <p className="text-sm text-[#A3A39C]">{item.desc}</p>
+              <Link href="/orders" className="link-quiet">
+                Buka pesanan
+              </Link>
+            </div>
           </div>
-        ))}
+
+          <figure
+            className="receipt receipt--tilt settle"
+            style={{ "--i": 1 } as CSSProperties}
+            aria-label="Contoh struk Toko Don Quijote: dua barang, total Rp 240.000"
+          >
+            <div className="receipt__head">
+              <p className="receipt__store">Toko Don Quijote</p>
+              <p className="receipt__meta">
+                Shibuya, Tokyo
+                <br />
+                03 Des 2026, 14:32
+              </p>
+            </div>
+
+            <hr className="receipt__rule" />
+
+            <ul className="receipt__items">
+              <li className="receipt__item">
+                <span className="receipt__item-name">Kamera instax mini 12</span>
+                <span className="receipt__qty">1</span>
+                <span className="num">¥1.480</span>
+              </li>
+              <li className="receipt__item">
+                <span className="receipt__item-name">Film pack 20 lembar</span>
+                <span className="receipt__qty">1</span>
+                <span className="num">¥620</span>
+              </li>
+            </ul>
+
+            <hr className="receipt__rule" />
+
+            <div>
+              <p className="receipt__row">
+                <span>Subtotal</span>
+                <span className="num">¥2.100</span>
+              </p>
+              <p className="receipt__row">
+                <span>Kurs yen</span>
+                <span className="num">97</span>
+              </p>
+              <p className="receipt__row">
+                <span>Ongkir</span>
+                <span className="num">Rp 35.000</span>
+              </p>
+            </div>
+
+            <p className="receipt__total">
+              <span>Total</span>
+              <span className="num mark">Rp 240.000</span>
+            </p>
+
+            <p className="hand receipt__note">dibulatkan ke atas</p>
+
+            <p className="receipt__foot">
+              <span>Nota 0412</span>
+              <span>Terima kasih</span>
+            </p>
+          </figure>
+        </div>
       </section>
 
-      <div className="h-8" />
-    </div>
+      <section className="section">
+        <h2 className="section-title">Empat alat, satu nota</h2>
+        <ul className="ledger">
+          {tools.map((tool) => (
+            <li key={tool.href}>
+              <Link href={tool.href} className="ledger__row">
+                <span className="ledger__name">{tool.name}</span>
+                <span className="ledger__desc">{tool.desc}</span>
+                <span className="ledger__meta">{tool.meta}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section section--tight">
+        <div className="totals">
+          <div className="totals__lines">
+            <p className="totals__row">
+              <span>Subtotal</span>
+              <strong className="num">4 alat</strong>
+            </p>
+            <p className="totals__row">
+              <span>Biaya server</span>
+              <strong className="num">Rp 0</strong>
+            </p>
+            <p className="hand totals__hand">buat jastiper, bukan buat dijual</p>
+          </div>
+          <p className="totals__sum">
+            <span>Total</span>
+            <span className="num mark">Gratis</span>
+          </p>
+        </div>
+      </section>
+    </>
   );
 }

@@ -1,15 +1,15 @@
 # Jastip Mate
 
-Four small tools for Indonesian personal shoppers (jastiper), in one dashboard: import duty,
-order tracking, margin, and a shareable trip summary.
+A Japanese shop receipt, translated into rupiah: one place to price, track and hand over jastip orders.
+
+![Jastip Mate home page](public/readme/hero.png)
 
 ## What it does
 
-- **Kalkulator Bea Cukai** — adds items in JPY/USD/IDR, converts to USD, tracks the $500 tax-free
-  ceiling, then estimates import duty, PPN, and PPh (7.5% with NPWP, 10% without).
-- **Manajer Pesanan** — per-customer orders with status Pending → Dibeli → Diantar, search, filter.
-- **Kalkulator Margin** — works backwards from target profit plus platform fee to a final price.
-- **Ringkasan Perjalanan** — groups orders per customer and copies a plain-text summary for WhatsApp.
+- **Kalkulator bea cukai** adds items in yen, won, baht, SGD, USD or ringgit, converts to USD, tracks the $500 tax-free ceiling, then estimates import duty, PPN and PPh (7,5% with NPWP, 10% without).
+- **Pesanan** keeps each customer's order with status Pending, Dibeli, Diantar, plus search and a status filter.
+- **Margin** works backwards from a target profit and the platform fee to a final selling price.
+- **Ringkasan** groups orders per customer and copies a plain-text recap for WhatsApp.
 
 ## Run it
 
@@ -20,11 +20,11 @@ npm run dev
 
 Open http://localhost:3000. Production check: `npm run build`.
 
-## Status
+## Notes
 
-Client-side only, no account and no server. Orders and tax items live in a Zustand store and reset on
-reload. Tax rates follow PMK 34/2025 as implemented in `src/lib/tax.ts`: 10% duty above the $500
-ceiling, 11% PPN, 7.5%/10% PPh. The summary copy action uses `navigator.clipboard`, which needs
-localhost or https.
+Client-side only: no account, no server. Items and orders live in a Zustand store in the browser, so they
+reset when the store is cleared. Tax follows PMK 34/2025 as implemented in `src/lib/tax.ts`. The summary
+copy needs `navigator.clipboard`, which works on localhost and https.
 
-Stack: Next.js 16 (App Router), React 19, Tailwind 4, Zustand, lucide-react.
+Stack: Next.js 16 (App Router), React 19, Tailwind 4, Zustand, lucide-react. Type is JetBrains Mono with
+Caveat for the handwritten notes.
