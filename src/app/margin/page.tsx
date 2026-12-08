@@ -22,8 +22,8 @@ export default function MarginPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="font-mono text-lg font-bold tracking-tight text-accent">Kalkulator Margin</h2>
-      <p className="font-mono text-xs text-zinc-500">Hitung mundur: dari target keuntungan ke harga jual final.</p>
+      <h2 className="page-title font-mono">Kalkulator Margin</h2>
+      <p className="font-mono text-xs text-[#A3A39C]">Hitung mundur: dari target keuntungan ke harga jual final.</p>
 
       <div className="space-y-4 rounded-lg border border-zinc-800 bg-zinc-900 p-4">
         {[
@@ -32,7 +32,7 @@ export default function MarginPage() {
           { label: "Estimasi Pajak per Item (IDR)", value: tax, set: setTax, hint: "Dari kalkulator bea cukai" },
         ].map((field) => (
           <div key={field.label}>
-            <label className="mb-1 block font-mono text-xs text-zinc-400">{field.label}</label>
+            <label className="mb-1 block font-mono text-xs text-[#9A9A93]">{field.label}</label>
             <input
               type="number"
               value={field.value}
@@ -43,7 +43,7 @@ export default function MarginPage() {
           </div>
         ))}
         <div>
-          <label className="mb-1 block font-mono text-xs text-zinc-400">Biaya Platform (%)</label>
+          <label className="mb-1 block font-mono text-xs text-[#9A9A93]">Biaya Platform (%)</label>
           <input
             type="number"
             value={fee}
@@ -54,24 +54,24 @@ export default function MarginPage() {
       </div>
 
       {c > 0 && (
-        <div className="rounded-lg border border-accent/30 bg-zinc-950 p-4 space-y-2">
+        <div role="status" aria-live="polite" className="rounded-lg border border-accent/30 bg-zinc-950 p-4 space-y-2">
           <div className="flex justify-between font-mono text-sm">
-            <span className="text-zinc-400">Harga Barang</span>
+            <span className="text-[#9A9A93]">Harga Barang</span>
             <span className="text-zinc-200">{formatIDR(c)}</span>
           </div>
           {t > 0 && (
             <div className="flex justify-between font-mono text-sm">
-              <span className="text-zinc-400">Pajak</span>
+              <span className="text-[#9A9A93]">Pajak</span>
               <span className="text-zinc-200">{formatIDR(t)}</span>
             </div>
           )}
           <div className="flex justify-between font-mono text-sm">
-            <span className="text-zinc-400">Margin Keuntungan</span>
+            <span className="text-[#9A9A93]">Margin Keuntungan</span>
             <span className="text-green-400">{formatIDR(p)}</span>
           </div>
           {f > 0 && (
             <div className="flex justify-between font-mono text-sm">
-              <span className="text-zinc-400">Biaya Platform ({f}%)</span>
+              <span className="text-[#9A9A93]">Biaya Platform ({f}%)</span>
               <span className="text-zinc-200">{formatIDR(feeAmount)}</span>
             </div>
           )}

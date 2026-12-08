@@ -29,7 +29,7 @@ export default function CalculatorPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="font-mono text-lg font-bold tracking-tight text-accent">Kalkulator Bea Cukai</h2>
+      <h2 className="page-title font-mono">Kalkulator Bea Cukai</h2>
 
       <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
         <div className="flex flex-wrap gap-2">
@@ -38,6 +38,7 @@ export default function CalculatorPage() {
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             placeholder="Nama barang..."
+            aria-label="Nama barang"
             className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-accent focus:outline-none"
           />
           <select
@@ -54,6 +55,7 @@ export default function CalculatorPage() {
             onChange={(e) => setPrice(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             placeholder="Harga"
+            aria-label="Harga barang"
             type="number"
             className="w-28 rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-accent focus:outline-none"
           />
@@ -69,11 +71,18 @@ export default function CalculatorPage() {
       {taxItems.length > 0 && (
         <div className="space-y-4">
           <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-            <div className="mb-2 flex justify-between font-mono text-xs text-zinc-500">
+            <div className="mb-2 flex justify-between font-mono text-xs text-[#A3A39C]">
               <span>Batas $500</span>
               <span>{formatUSD(tax.totalUSD)} / $500</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-zinc-800">
+            <div
+              className="h-2 overflow-hidden rounded-full bg-zinc-800"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              aria-label="Pemakaian batas bebas bea"
+            >
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   pct < 80 ? "bg-green-500" : pct < 100 ? "bg-yellow-500" : "bg-red-500"
@@ -91,11 +100,15 @@ export default function CalculatorPage() {
               >
                 <div>
                   <span className="font-mono text-sm text-zinc-300">{item.name}</span>
-                  <span className="ml-2 font-mono text-xs text-zinc-500">
+                  <span className="ml-2 font-mono text-xs text-[#A3A39C]">
                     {item.price.toLocaleString()} {item.currency} → {formatUSD(toUSD(item.price, item.currency))}
                   </span>
                 </div>
-                <button onClick={() => removeTaxItem(item.id)} className="text-zinc-600 hover:text-red-500 transition-colors">
+                <button
+                  onClick={() => removeTaxItem(item.id)}
+                  aria-label={`Hapus ${item.name}`}
+                  className="icon-button"
+                >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -103,7 +116,7 @@ export default function CalculatorPage() {
           </div>
 
           <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs text-zinc-400">
+            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs text-[#9A9A93]">
               <input type="checkbox" checked={npwp} onChange={toggleNpwp} className="accent-accent" />
               Punya NPWP (PPh 7.5%)
             </label>
@@ -111,21 +124,21 @@ export default function CalculatorPage() {
 
           <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 space-y-2">
             <div className="flex justify-between font-mono text-sm">
-              <span className="text-zinc-400">Subtotal</span>
+              <span className="text-[#9A9A93]">Subtotal</span>
               <span className="text-zinc-200">{formatUSD(tax.totalUSD)}</span>
             </div>
             {tax.exceeds && (
               <>
                 <div className="flex justify-between font-mono text-sm">
-                  <span className="text-zinc-400">Bea Masuk (10%)</span>
+                  <span className="text-[#9A9A93]">Bea Masuk (10%)</span>
                   <span className="text-zinc-200">{formatUSD(tax.duty)}</span>
                 </div>
                 <div className="flex justify-between font-mono text-sm">
-                  <span className="text-zinc-400">PPN (11%)</span>
+                  <span className="text-[#9A9A93]">PPN (11%)</span>
                   <span className="text-zinc-200">{formatUSD(tax.ppn)}</span>
                 </div>
                 <div className="flex justify-between font-mono text-sm">
-                  <span className="text-zinc-400">PPh ({npwp ? "7.5" : "10"}%)</span>
+                  <span className="text-[#9A9A93]">PPh ({npwp ? "7.5" : "10"}%)</span>
                   <span className="text-zinc-200">{formatUSD(tax.pph)}</span>
                 </div>
                 <hr className="border-zinc-800" />
@@ -135,15 +148,20 @@ export default function CalculatorPage() {
                 </div>
               </>
             )}
-            <div className={`mt-2 rounded px-3 py-2 text-center font-mono text-sm font-bold ${tax.exceeds ? "bg-red-500/10 text-red-400" : "bg-green-500/10 text-green-400"}`}>
-              {tax.exceeds ? "⚠ MELEBIHI BATAS $500 — SIAPKAN BEA CUKAI" : "✓ AMAN — MASIH DI BAWAH BATAS $500"}
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mt-2 flex items-center justify-center gap-2 rounded px-3 py-2 font-mono text-sm font-bold ${tax.exceeds ? "bg-red-500/10 text-red-400" : "bg-green-500/10 text-green-400"}`}
+            >
+              {tax.exceeds ? <AlertIcon /> : <CheckIcon />}
+              <span>{tax.exceeds ? "MELEBIHI BATAS $500 — SIAPKAN BEA CUKAI" : "AMAN — MASIH DI BAWAH BATAS $500"}</span>
             </div>
           </div>
 
           {taxItems.length > 0 && (
             <button
               onClick={clearTaxItems}
-              className="flex w-full items-center justify-center gap-2 rounded border border-zinc-700 px-4 py-2 font-mono text-xs text-zinc-500 hover:text-red-400 hover:border-red-800 transition-colors"
+              className="flex w-full items-center justify-center gap-2 rounded border border-zinc-700 px-4 py-2 font-mono text-xs text-[#A3A39C] hover:text-red-400 hover:border-red-800 transition-colors"
             >
               <Trash2 className="h-3 w-3" /> Hapus Semua
             </button>
@@ -154,9 +172,27 @@ export default function CalculatorPage() {
       {taxItems.length === 0 && (
         <div className="rounded-lg border border-dashed border-zinc-800 bg-zinc-900/30 p-8 text-center">
           <Receipt className="mx-auto mb-3 h-10 w-10 text-zinc-700" />
-          <p className="font-mono text-sm text-zinc-500">Belum ada barang. Tambahkan barang jastip Anda di atas.</p>
+          <p className="font-mono text-sm text-[#A3A39C]">Belum ada barang. Tambahkan barang jastip Anda di atas.</p>
         </div>
       )}
     </div>
+  );
+}
+
+function AlertIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4.5 21 20H3Z" />
+      <path d="M12 10v4" />
+      <path d="M12 17.2v.2" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 12.5 4.5 4.5L19 7" />
+    </svg>
   );
 }

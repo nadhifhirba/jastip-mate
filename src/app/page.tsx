@@ -16,10 +16,10 @@ const tools = [
   {
     href: "/orders",
     icon: Package,
-    color: "#00857C",
+    color: "#3FB3A9",
     number: "02",
     title: "Manajer Pesanan",
-    desc: "Lacak semua pesanan dalam satu tempat. Offline-first — data tetap aman di browser Anda.",
+    desc: "Lacak semua pesanan dalam satu tempat. Data tersimpan di browser, bukan di server.",
     stat: "Offline-first",
   },
   {
@@ -57,17 +57,17 @@ export default function Home() {
           </div>
 
           {/* Massive headline */}
-          <h1
-            className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
+          <h2
+            className="display-title text-4xl sm:text-5xl lg:text-6xl"
             style={{ fontFamily: "var(--font-zen-kaku)" }}
           >
             Tools lengkap{" "}
-            <span className="text-[#E60012]">personal shopper</span>
+            <span className="text-[#FF6B6B]">personal shopper</span>
             <br />
             dalam satu dashboard
-          </h1>
+          </h2>
 
-          <p className="max-w-xl text-sm leading-relaxed text-[#808080] sm:text-base">
+          <p className="max-w-xl text-sm leading-relaxed text-[#9A9A93] sm:text-base">
             Hitung bea cukai, kelola pesanan, atur margin. Tanpa daftar, tanpa server. 
             Dibuat untuk komunitas jastip Indonesia.
           </p>
@@ -86,13 +86,13 @@ export default function Home() {
           </div>
 
           {/* Trust signals */}
-          <div className="flex flex-wrap gap-6 pt-4 text-[10px] font-bold uppercase tracking-[0.1em] text-[#404040]">
+          <div className="flex flex-wrap gap-6 pt-4 text-[10px] font-bold uppercase tracking-[0.1em] text-[#9A9A93]">
             <span className="flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#00857C]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#3FB3A9]" />
               Data Tersimpan Lokal
             </span>
             <span className="flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#00857C]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#3FB3A9]" />
               PMK 34/2025
             </span>
           </div>
@@ -106,8 +106,8 @@ export default function Home() {
             ))}
           </div>
           <div className="mt-3 flex items-center gap-3">
-            <span className="text-[10px] font-black tracking-[0.3em] text-[#404040]">JASTIP</span>
-            <span className="text-[9px] text-[#333]">4 901234 567890</span>
+            <span className="text-[10px] font-black tracking-[0.3em] text-[#9A9A93]">JASTIP</span>
+            <span className="text-[9px] text-[#8A8A85]">4 901234 567890</span>
           </div>
         </div>
       </section>
@@ -116,7 +116,7 @@ export default function Home() {
       <section className="space-y-6">
         <div className="flex items-center gap-3 px-1">
           <h2
-            className="text-sm font-black uppercase tracking-[0.15em] text-[#808080]"
+            className="text-sm font-black uppercase tracking-[0.15em] text-[#9A9A93]"
             style={{ fontFamily: "var(--font-zen-kaku)" }}
           >
             Pilih Tools
@@ -137,7 +137,7 @@ export default function Home() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-4">
                     <span
-                      className="text-xl font-black tracking-tighter text-[#262626]"
+                      className="text-xl font-black tracking-tighter text-[#8A8A85]"
                       style={{ fontFamily: "var(--font-zen-kaku)" }}
                     >
                       {tool.number}
@@ -157,13 +157,13 @@ export default function Home() {
                   >
                     {tool.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#808080] line-clamp-2">
+                  <p className="text-sm leading-relaxed text-[#9A9A93] line-clamp-2">
                     {tool.desc}
                   </p>
                 </div>
 
                 {/* Bottom action */}
-                <div className="mt-auto flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-[#404040] transition-colors group-hover:text-[#E60012]">
+                <div className="mt-auto flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-[#9A9A93] transition-colors group-hover:text-[#FF6B6B]">
                   <span>Buka</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </div>
@@ -180,7 +180,7 @@ export default function Home() {
             <div key={i} className="bar" style={{ height: `${h * 5}px`, background: "#1A1A1A" }} />
           ))}
         </div>
-        <span className="text-[9px] font-black tracking-[0.4em] text-[#1A1A1A]">JASTIPMATE</span>
+        <span className="text-[9px] font-black tracking-[0.4em] text-[#8A8A85]">JASTIPMATE</span>
       </div>
 
       {/* ═══ BOTTOM: FEATURE CARDS ═══ */}
@@ -192,18 +192,18 @@ export default function Home() {
         ].map((item) => (
           <div key={item.label} className="shelf-card flex flex-col gap-3 p-6">
             <span
-              className="text-2xl font-black tracking-tighter text-[#1A1A1A]"
+              className="text-2xl font-black tracking-tighter text-[#8A8A85]"
               style={{ fontFamily: "var(--font-zen-kaku)" }}
             >
               {item.icon}
             </span>
             <h4
-              className="text-xs font-black uppercase tracking-[0.15em] text-[#808080]"
+              className="text-xs font-black uppercase tracking-[0.15em] text-[#9A9A93]"
               style={{ fontFamily: "var(--font-zen-kaku)" }}
             >
               {item.label}
             </h4>
-            <p className="text-sm text-[#666]">{item.desc}</p>
+            <p className="text-sm text-[#A3A39C]">{item.desc}</p>
           </div>
         ))}
       </section>

@@ -50,7 +50,7 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-mono text-lg font-bold tracking-tight text-accent">Manajer Pesanan</h2>
+        <h2 className="page-title font-mono">Manajer Pesanan</h2>
         <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-1 rounded bg-accent px-3 py-2 font-mono text-xs font-bold text-black hover:bg-accent-light transition-colors">
           <Plus className="h-4 w-4" /> Pesanan Baru
         </button>
@@ -71,7 +71,7 @@ export default function OrdersPage() {
           </div>
           <div className="flex gap-2">
             <button onClick={handleAdd} className="rounded bg-accent px-4 py-2 font-mono text-xs font-bold text-black hover:bg-accent-light transition-colors">Simpan</button>
-            <button onClick={() => setShowForm(false)} className="rounded border border-zinc-700 px-4 py-2 font-mono text-xs text-zinc-400 hover:text-zinc-200 transition-colors">Batal</button>
+            <button onClick={() => setShowForm(false)} className="rounded border border-zinc-700 px-4 py-2 font-mono text-xs text-[#9A9A93] hover:text-zinc-200 transition-colors">Batal</button>
           </div>
         </div>
       )}
@@ -79,9 +79,9 @@ export default function OrdersPage() {
       <div className="flex gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari pelanggan atau barang..." className="w-full rounded border border-zinc-700 bg-zinc-900 pl-9 pr-3 py-2 font-mono text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-accent focus:outline-none" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari pelanggan atau barang" placeholder="Cari pelanggan atau barang..." className="w-full rounded border border-zinc-700 bg-zinc-900 pl-9 pr-3 py-2 font-mono text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-accent focus:outline-none" />
         </div>
-        <select value={filter} onChange={(e) => setFilter(e.target.value as Order["status"] | "all")} className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm text-zinc-200 focus:border-accent focus:outline-none">
+        <select aria-label="Filter status pesanan" value={filter} onChange={(e) => setFilter(e.target.value as Order["status"] | "all")} className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm text-zinc-200 focus:border-accent focus:outline-none">
           <option value="all">Semua Status</option>
           <option value="pending">Pending</option>
           <option value="purchased">Dibeli</option>
@@ -92,14 +92,24 @@ export default function OrdersPage() {
       {filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-zinc-800 bg-zinc-900/30 p-8 text-center">
           <ShoppingBag className="mx-auto mb-3 h-10 w-10 text-zinc-700" />
-          <p className="font-mono text-sm text-zinc-500">{orders.length === 0 ? "Belum ada pesanan." : "Tidak ada hasil."}</p>
+          <p className="font-mono text-sm text-[#A3A39C]">{orders.length === 0 ? "Belum ada pesanan." : "Tidak ada hasil."}</p>
         </div>
       ) : (
         <div className="space-y-2">
           {filtered.map((order) => {
             const S = statusIcons[order.status];
             return (
-              <div key={order.id} className="flex items-center justify-between rounded border border-zinc-800 bg-zinc-900/50 px-4 py-3 hover:border-zinc-700 transition-colors cursor-pointer" onClick={() => toggleStatus(order)}>
+              <div key={order.id} role="button" tabIndex={0}
+              aria-label={`Ubah status pesanan ${order.customerName}, sekarang ${S.label}`}
+              className="flex items-center justify-between rounded border border-zinc-800 bg-zinc-900/50 px-4 py-3 hover:border-zinc-700 transition-colors cursor-pointer"
+              onClick={() => toggleStatus(order)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  toggleStatus(order);
+                }
+              }}
+              >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm font-bold text-zinc-200 truncate">{order.customerName}</span>
@@ -107,12 +117,16 @@ export default function OrdersPage() {
                       <S.icon className="h-3 w-3" /> {S.label}
                     </span>
                   </div>
-                  <p className="mt-0.5 font-mono text-xs text-zinc-500 truncate">
+                  <p className="mt-0.5 font-mono text-xs text-[#A3A39C] truncate">
                     {order.itemName}{order.variant ? ` — ${order.variant}` : ""} ×{order.quantity} • {order.price.toLocaleString()} {order.currency}
                     {order.jastipFee > 0 && ` • Fee Rp ${order.jastipFee.toLocaleString("id-ID")}`}
                   </p>
                 </div>
-                <button onClick={(e) => { e.stopPropagation(); removeOrder(order.id); }} className="ml-2 text-zinc-600 hover:text-red-500 transition-colors">
+                <button
+                  onClick={(e) => { e.stopPropagation(); removeOrder(order.id); }}
+                  aria-label={`Hapus pesanan ${order.customerName}`}
+                  className="icon-button ml-2"
+                >
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -121,7 +135,7 @@ export default function OrdersPage() {
         </div>
       )}
 
-      <p className="text-center font-mono text-[10px] text-zinc-700">Tap kartu pesanan untuk ubah status: Pending → Dibeli → Diantar</p>
+      <p className="text-center font-mono text-[10px] text-[#A3A39C]">Tekan kartu pesanan (atau Enter saat fokus) untuk ubah status: Pending → Dibeli → Diantar</p>
     </div>
   );
 }
