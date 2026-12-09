@@ -1,7 +1,7 @@
-import type { TaxItem } from "./store";
+import type { Order, TaxItem } from "./store";
 
 const EXCHANGE: Record<TaxItem["currency"], number> = {
-  JPY: 0.0067,
+  JPY: 108 / 16200,
   KRW: 0.00075,
   THB: 0.028,
   SGD: 0.74,
@@ -9,7 +9,8 @@ const EXCHANGE: Record<TaxItem["currency"], number> = {
   MYR: 0.21,
 };
 
-const USD_TO_IDR = 16200;
+export const USD_TO_IDR = 16200;
+export const DUTY_FREE_USD = 500;
 
 export const CURRENCY_LABELS: Record<TaxItem["currency"], string> = {
   JPY: "¥ Yen Jepang",
@@ -24,12 +25,23 @@ export function toUSD(price: number, currency: TaxItem["currency"]) {
   return price * EXCHANGE[currency];
 }
 
+export function toIDR(price: number, currency: TaxItem["currency"]) {
+  return Math.round(toUSD(price, currency) * USD_TO_IDR);
+}
+
 export function totalUSD(items: TaxItem[]) {
   return items.reduce((sum, i) => sum + toUSD(i.price, i.currency), 0);
 }
 
 export function calculateTax(items: TaxItem[], hasNpwp: boolean) {
-  const total = totalUSD(items);
+  return taxFromUSD(totalUSD(items), hasNpwp);
+}
+
+export function orderIDR(o: Order) {
+  return toIDR(o.price * o.quantity, o.currency);
+}
+
+export function taxFromUSD(total: number, hasNpwp: boolean) {
   if (total <= 500) return { exceeds: false, totalUSD: total, taxIDR: 0, duty: 0, ppn: 0, pph: 0 };
 
   const excess = total - 500;

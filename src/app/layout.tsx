@@ -1,52 +1,52 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { JetBrains_Mono, Caveat } from "next/font/google";
+import Link from "next/link";
+import { M_PLUS_Rounded_1c, Zen_Kaku_Gothic_New } from "next/font/google";
 
 import { SiteNav } from "@/components/site-nav";
+import { Wordmark } from "@/components/wordmark";
 import "./globals.css";
 
-const mono = JetBrains_Mono({
+const display = M_PLUS_Rounded_1c({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-mono-face",
+  weight: ["800"],
+  variable: "--font-display-face",
   display: "swap",
 });
 
-const hand = Caveat({
+const text = Zen_Kaku_Gothic_New({
   subsets: ["latin"],
-  weight: ["600"],
-  variable: "--font-hand-face",
+  weight: ["400", "500", "700"],
+  variable: "--font-text-face",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Jastip Mate, struk belanja Jepang jadi rupiah",
+  title: "Titip, hitung bea cukai dan nota jastip dari Jepang",
   description:
-    "Hitung bea cukai, catat pesanan, dan atur margin jastip dari satu nota. Tanpa akun, data tinggal di browser.",
+    "Titip menghitung harga yen jadi rupiah, bea masuk di atas $500, pesanan pelanggan, dan margin jastip. Tanpa akun, data tinggal di browser.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#faf9f6",
+  themeColor: "#00756b",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" className={`${mono.variable} ${hand.variable}`}>
+    <html lang="id" className={`${display.variable} ${text.variable}`}>
       <body>
         <a href="#content" className="skip-link">
           Langsung ke isi
         </a>
 
         <header className="site-head">
+          <div className="awning" aria-hidden="true" />
           <div className="container site-head__inner">
-            <a href="/" className="mark-link" aria-label="Jastip Mate, ke beranda">
-              <span className="mark-glyph" aria-hidden="true">
-                ¥
-              </span>
-              <span className="wordmark">Jastip Mate</span>
-            </a>
+            <Link href="/" className="mark-link" aria-label="Titip, ke beranda">
+              <Wordmark />
+            </Link>
             <SiteNav />
           </div>
         </header>
@@ -57,10 +57,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 
         <footer className="site-foot">
           <div className="container site-foot__inner">
-            <p className="site-foot__name">Jastip Mate</p>
+            <Wordmark small />
             <p className="site-foot__line">
-              Struk di halaman ini contoh. Pesanan dan hitungan Anda tinggal di browser, tidak dikirim
-              ke mana pun.
+              Nota di halaman ini contoh. Pesanan dan hitungan Anda tinggal di browser, tidak dikirim
+              ke mana pun. Kurs pajak 1 USD = Rp 16.200 (PMK 34/2025), kurs yen contoh ¥1 = Rp 108.
             </p>
           </div>
         </footer>

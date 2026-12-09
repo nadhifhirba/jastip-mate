@@ -4,6 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { Copy, Check } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { orderIDR } from "@/lib/tax";
+
+const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
 export default function SummaryPage() {
   const { orders } = useStore();
@@ -11,8 +14,7 @@ export default function SummaryPage() {
   const [copyError, setCopyError] = useState(false);
 
   const grouped = orders.reduce((acc, o) => {
-    if (!acc[o.customerName]) acc[o.customerName] = [];
-    acc[o.customerName].push(o);
+    (acc[o.customerName] ||= []).push(o);
     return acc;
   }, {} as Record<string, typeof orders>);
 
@@ -24,11 +26,11 @@ export default function SummaryPage() {
       let total = 0;
       text += `${name}\n`;
       for (const item of items) {
-        const itemTotal = item.price * item.quantity + item.jastipFee;
+        const itemTotal = orderIDR(item) + item.jastipFee;
         total += itemTotal;
-        text += `  - ${item.itemName}${item.variant ? ` (${item.variant})` : ""} ×${item.quantity}, ${item.price.toLocaleString()} ${item.currency} + fee Rp ${item.jastipFee.toLocaleString("id-ID")}\n`;
+        text += `  - ${item.itemName}${item.variant ? ` (${item.variant})` : ""} ×${item.quantity}, ${item.price.toLocaleString("id-ID")} ${item.currency} = ${rp(orderIDR(item))} + fee ${rp(item.jastipFee)}\n`;
       }
-      text += `  Total: Rp ${total.toLocaleString("id-ID")}\n\n`;
+      text += `  Total: ${rp(total)}\n\n`;
     }
     return text;
   };
@@ -47,20 +49,18 @@ export default function SummaryPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <div className="page-head__row">
-          <h1 className="page-title">Ringkasan perjalanan</h1>
-          {customers.length > 0 && (
-            <button type="button" className="btn" onClick={handleCopy}>
-              {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-              {copied ? "Tersalin" : "Salin untuk WhatsApp"}
-            </button>
-          )}
-        </div>
+        <h1 className="page-title">Ringkasan perjalanan</h1>
         <p className="lede">
           {customers.length === 0
             ? "Rekap pesanan per pelanggan akan muncul di sini."
             : `${customers.length} pelanggan, siap dikirim satu per satu.`}
         </p>
+        {customers.length > 0 && (
+          <button type="button" className="btn" onClick={handleCopy}>
+            {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+            {copied ? "Tersalin" : "Salin untuk WhatsApp"}
+          </button>
+        )}
       </div>
 
       <p className="sr-only" role="status" aria-live="polite">
@@ -69,58 +69,48 @@ export default function SummaryPage() {
       </p>
 
       {copyError && (
-        <p className="form__error" style={{ maxWidth: "42rem", marginBottom: "var(--space-md)" }}>
-          Browser menolak akses papan klip. Buka lewat localhost atau https, atau salin manual dari
-          daftar di bawah.
+        <p className="form__error">
+          Browser menolak akses papan klip. Buka lewat localhost atau https, atau salin manual dari daftar di bawah.
         </p>
       )}
 
       {customers.length === 0 ? (
-        <div className="empty">
-          <p className="empty__title">Belum ada yang bisa direkap.</p>
-          <p className="empty__line">
-            Ringkasan diambil dari halaman Pesanan. Catat satu pesanan dulu, lalu kembali ke sini.
-          </p>
-          <Link href="/orders" className="btn btn--ghost">
+        <div className="strips__empty">
+          <p className="paper__empty-title">Belum ada yang bisa direkap.</p>
+          <p>Ringkasan diambil dari halaman Pesanan. Catat satu pesanan dulu, lalu kembali ke sini.</p>
+          <Link href="/orders" className="btn">
             Buka pesanan
           </Link>
         </div>
       ) : (
-        <div className="summary" style={{ maxWidth: "42rem" }}>
+        <div className="strips">
           {customers.map(([name, items]) => {
-            const total = items.reduce((s, i) => s + i.price * i.quantity + i.jastipFee, 0);
+            const total = items.reduce((s, i) => s + orderIDR(i) + i.jastipFee, 0);
             return (
-              <section key={name} className="summary__block">
-                <div className="summary__head">
-                  <h2 className="summary__name">{name}</h2>
-                  <span className="label num">
-                    {items.length} barang
-                  </span>
-                </div>
-
-                {items.map((item) => (
-                  <p className="summary__line" key={item.id}>
-                    <span>
-                      {item.itemName}
-                      {item.variant ? `, ${item.variant}` : ""} ×{item.quantity}
-                    </span>
-                    <span className="num">
-                      Rp {(item.price * item.quantity + item.jastipFee).toLocaleString("id-ID")}
-                    </span>
-                  </p>
-                ))}
-
-                <p className="summary__total">
+              <article key={name} className="strip">
+                <header className="strip__head">
+                  <h2 className="strip__name">{name}</h2>
+                  <span className="micro">{items.length} barang</span>
+                </header>
+                <ul className="strip__lines">
+                  {items.map((item) => (
+                    <li className="strip__line strip__line--plain" key={item.id}>
+                      <span className="strip__what">
+                        {item.itemName}
+                        {item.variant ? `, ${item.variant}` : ""} ×{item.quantity}
+                      </span>
+                      <span className="num">{rp(orderIDR(item) + item.jastipFee)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="paper__tear" aria-hidden="true" />
+                <p className="rows__row rows__row--final">
                   <span>Total</span>
-                  <span className="num mark">
-                    Rp {total.toLocaleString("id-ID")}
-                  </span>
+                  <span>{rp(total)}</span>
                 </p>
-              </section>
+              </article>
             );
           })}
-
-          <p className="hand">cek ongkir sebelum kirim</p>
         </div>
       )}
     </div>
