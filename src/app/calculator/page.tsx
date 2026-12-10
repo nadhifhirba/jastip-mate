@@ -6,6 +6,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { calculateTax, progressPercent, CURRENCY_LABELS, toUSD, USD_TO_IDR } from "@/lib/tax";
 import type { TaxItem } from "@/lib/store";
+import { parseAmount, rp, usd } from "@/lib/fmt";
+import { ConfirmButton } from "@/components/confirm-button";
 
 const currencies = Object.keys(CURRENCY_LABELS) as TaxItem["currency"][];
 
@@ -18,218 +20,248 @@ const symbols: Record<TaxItem["currency"], string> = {
   MYR: "RM",
 };
 
-const formatUSD = (n: number) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-const formatIDR = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
-
 export default function CalculatorPage() {
   const { taxItems, addTaxItem, removeTaxItem, clearTaxItems, npwp, toggleNpwp } = useStore();
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState<TaxItem["currency"]>("JPY");
   const [price, setPrice] = useState("");
+  const [touched, setTouched] = useState({ name: false, price: false });
 
   const pct = progressPercent(taxItems);
   const tax = calculateTax(taxItems, npwp);
-  const ready = name.trim().length > 0 && Number(price) > 0;
+
+  const priceP = parseAmount(price, { label: "harga", positive: true, max: 999999999 });
+  const nameError = name.trim() === "" ? "Isi nama barang." : "";
+  const showName = nameError && touched.name;
+  const showPrice = priceP.error && (touched.price || price !== "");
+  const firstError = nameError || priceP.error;
+  const ready = firstError === "";
 
   const handleAdd = (event: FormEvent) => {
     event.preventDefault();
     if (!ready) return;
-    addTaxItem({ id: "", name: name.trim(), currency, price: Number(price) });
+    addTaxItem({ id: "", name: name.trim(), currency, price: priceP.value });
     setName("");
     setPrice("");
+    setTouched({ name: false, price: false });
   };
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1 className="page-title">Kalkulator bea cukai</h1>
-        <p className="lede">
-          Masukkan harga dari struk. Batas bebas bea $500 (Rp {(500 * USD_TO_IDR).toLocaleString("id-ID")}) per
-          penumpang, bea masuk dan pajaknya dihitung otomatis.
-        </p>
-      </div>
+    <>
+      <section className="band band--teal">
+        <div className="wrap page-head">
+          <h1 className="page-title">Bea cukai</h1>
+          <p className="lede">
+            Isi harga struk. Bea dan pajak dihitung otomatis.
+          </p>
+        </div>
+      </section>
 
-      <div className="split">
-        <form className="form" onSubmit={handleAdd}>
-          <div className="field">
-            <label className="field__label" htmlFor="item-name">
-              Nama barang
-            </label>
-            <input
-              id="item-name"
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Kamera instax mini 12"
-              autoComplete="off"
-            />
-          </div>
-
-          <div className="form__grid">
+      <section className="band band--paper">
+        <div className="wrap split">
+          <form className="form" onSubmit={handleAdd} noValidate>
             <div className="field">
-              <label className="field__label" htmlFor="item-currency">
-                Mata uang
+              <label className="field__label" htmlFor="item-name">
+                Nama barang
               </label>
-              <select
-                id="item-currency"
-                className="select"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as TaxItem["currency"])}
-              >
-                {currencies.map((c) => (
-                  <option key={c} value={c}>
-                    {CURRENCY_LABELS[c]}
-                  </option>
-                ))}
-              </select>
+              <input
+                id="item-name"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                aria-invalid={showName ? true : undefined}
+                aria-describedby={showName ? "err-name" : undefined}
+                placeholder="Kamera instax mini 12"
+                autoComplete="off"
+              />
+              {showName && (
+                <p className="field-err" id="err-name">
+                  {nameError}
+                </p>
+              )}
             </div>
 
-            <div className="field">
-              <label className="field__label" htmlFor="item-price">
-                Harga di struk
-              </label>
-              <div className="prefixed">
-                <span className="prefixed__sym" aria-hidden="true">
-                  {symbols[currency]}
-                </span>
-                <input
-                  id="item-price"
-                  className="input"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="any"
-                  placeholder="9980"
-                />
-              </div>
-            </div>
-          </div>
-
-          <p className="hint">Isi sesuai mata uang yang dipilih, bukan rupiah.</p>
-
-          <button type="submit" className="btn btn--block" disabled={!ready}>
-            <Plus size={18} aria-hidden="true" />
-            Tambah ke nota
-          </button>
-        </form>
-
-        <section className="paper" aria-label="Nota bea cukai">
-          <div className="paper__head">
-            <p className="paper__store">Nota bea cukai</p>
-            <p className="paper__meta">PMK 34/2025 · {taxItems.length} barang</p>
-          </div>
-
-          {taxItems.length === 0 ? (
-            <div className="paper__empty">
-              <p className="paper__empty-title">Nota masih kosong.</p>
-              <p>Tambah barang pertama dari formulir. Harganya boleh yen, won, atau dolar.</p>
-              <ul className="ghost-lines" aria-hidden="true">
-                <li>
-                  <span>Barang 1</span>
-                  <span>$ 0,00</span>
-                </li>
-                <li>
-                  <span>Barang 2</span>
-                  <span>$ 0,00</span>
-                </li>
-              </ul>
-            </div>
-          ) : (
-            <ul className="paper__items">
-              {taxItems.map((item) => (
-                <li key={item.id} className="paper__item">
-                  <span className="paper__item-name">
-                    {item.name}
-                    <span className="micro">
-                      {symbols[item.currency]}
-                      {item.price.toLocaleString("id-ID")}
-                    </span>
-                  </span>
-                  <span className="num">{formatUSD(toUSD(item.price, item.currency))}</span>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => removeTaxItem(item.id)}
-                    aria-label={`Hapus ${item.name}`}
-                  >
-                    <Trash2 size={18} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="paper__tear" aria-hidden="true" />
-
-          {taxItems.length > 0 && (
-            <>
-              <div className="cart__limit">
-                <div className="cart__limit-row">
-                  <span>Batas $500</span>
-                  <span>{formatUSD(tax.totalUSD)}</span>
-                </div>
-                <div
-                  className="meter"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={pct}
-                  aria-label="Pemakaian batas bebas bea"
+            <div className="form__grid">
+              <div className="field">
+                <label className="field__label" htmlFor="item-currency">
+                  Mata uang
+                </label>
+                <select
+                  id="item-currency"
+                  className="select"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value as TaxItem["currency"])}
                 >
-                  <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />
-                </div>
+                  {currencies.map((c) => (
+                    <option key={c} value={c}>
+                      {CURRENCY_LABELS[c]}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <label className="check">
-                <input type="checkbox" checked={npwp} onChange={toggleNpwp} />
-                Punya NPWP, PPh 7,5%
-              </label>
-
-              <dl className="rows">
-                <div className="rows__row">
-                  <dt>Subtotal</dt>
-                  <dd>{formatUSD(tax.totalUSD)}</dd>
+              <div className="field">
+                <label className="field__label" htmlFor="item-price">
+                  Harga di struk
+                </label>
+                <div className="prefixed">
+                  <span className="prefixed__sym" aria-hidden="true">
+                    {symbols[currency]}
+                  </span>
+                  <input
+                    id="item-price"
+                    className="input"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    onBlur={() => setTouched((t) => ({ ...t, price: true }))}
+                    inputMode="decimal"
+                    aria-invalid={showPrice ? true : undefined}
+                    aria-describedby={showPrice ? "err-price" : "price-hint"}
+                    placeholder="9980"
+                  />
                 </div>
-                {tax.exceeds && (
-                  <>
-                    <div className="rows__row">
-                      <dt>Bea masuk 10%</dt>
-                      <dd>{formatUSD(tax.duty)}</dd>
-                    </div>
-                    <div className="rows__row">
-                      <dt>PPN 11%</dt>
-                      <dd>{formatUSD(tax.ppn)}</dd>
-                    </div>
-                    <div className="rows__row">
-                      <dt>PPh {npwp ? "7,5%" : "10%"}</dt>
-                      <dd>{formatUSD(tax.pph)}</dd>
-                    </div>
-                  </>
+                {showPrice && (
+                  <p className="field-err" id="err-price">
+                    {priceP.error}
+                  </p>
                 )}
-                <div className="rows__row rows__row--final">
-                  <dt>Estimasi pajak</dt>
-                  <dd>{formatIDR(tax.taxIDR)}</dd>
-                </div>
-              </dl>
+              </div>
+            </div>
 
-              <p role="status" className={tax.exceeds ? "stamp stamp--over" : "stamp"}>
-                {tax.exceeds ? "Lewat $500, siapkan bea cukai" : "Aman, masih di bawah $500"}
-              </p>
+            <p className="hint" id="price-hint">
+              Isi sesuai mata uang yang dipilih, bukan rupiah.
+            </p>
 
-              <button type="button" className="btn btn--ghost btn--small" onClick={clearTaxItems}>
-                <Trash2 size={16} aria-hidden="true" />
-                Kosongkan nota
+            <div>
+              <button type="submit" className="btn btn--block" disabled={!ready} aria-describedby="add-reason">
+                <Plus size={18} aria-hidden="true" />
+                Tambah ke nota
               </button>
-            </>
-          )}
+              <p className="reason" id="add-reason">
+                {ready ? "Siap ditambahkan." : `Belum bisa ditambahkan. ${firstError}`}
+              </p>
+            </div>
+          </form>
 
-          <p className="paper__foot">Kurs pajak 1 USD = Rp 16.200. Angka ini perkiraan, nilai resmi dari petugas.</p>
-        </section>
-      </div>
-    </div>
+          <section className="paper" aria-label="Nota bea cukai">
+            <div className="paper__head">
+              <p className="paper__store">Nota bea cukai</p>
+              <p className="paper__meta">PMK 34/2025 · {taxItems.length} barang</p>
+            </div>
+
+            {taxItems.length === 0 ? (
+              <div className="paper__empty">
+                <p className="paper__empty-title">Nota masih kosong.</p>
+                <p>Tambah barang pertama dari formulir. Harganya boleh yen, won, atau dolar.</p>
+                <ul className="ghost-lines" aria-hidden="true">
+                  <li>
+                    <span>Barang 1</span>
+                    <span>$ 0,00</span>
+                  </li>
+                  <li>
+                    <span>Barang 2</span>
+                    <span>$ 0,00</span>
+                  </li>
+                </ul>
+              </div>
+            ) : (
+              <ul className="paper__items">
+                {taxItems.map((item) => (
+                  <li key={item.id} className="paper__item">
+                    <span className="paper__item-name">
+                      {item.name}
+                      <span className="micro">
+                        {symbols[item.currency]}
+                        {item.price.toLocaleString("id-ID")}
+                      </span>
+                    </span>
+                    <span className="num">{usd(toUSD(item.price, item.currency))}</span>
+                    <ConfirmButton
+                      className="destroy--icon"
+                      label={`Hapus ${item.name}`}
+                      onConfirm={() => removeTaxItem(item.id)}
+                    >
+                      <Trash2 size={18} aria-hidden="true" />
+                    </ConfirmButton>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="paper__tear" aria-hidden="true" />
+
+            {taxItems.length > 0 && (
+              <>
+                <div className="cart__limit">
+                  <div className="cart__limit-row">
+                    <span>Batas $500</span>
+                    <span>{usd(tax.totalUSD)}</span>
+                  </div>
+                  <div
+                    className="meter"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={pct}
+                    aria-label="Pemakaian batas bebas bea"
+                  >
+                    <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+
+                <label className="check">
+                  <input type="checkbox" checked={npwp} onChange={toggleNpwp} />
+                  Punya NPWP, PPh 7,5%
+                </label>
+
+                <dl className="rows">
+                  <div className="rows__row">
+                    <dt>Subtotal</dt>
+                    <dd>{usd(tax.totalUSD)}</dd>
+                  </div>
+                  {tax.exceeds && (
+                    <>
+                      <div className="rows__row">
+                        <dt>Bea masuk 10%</dt>
+                        <dd>{usd(tax.duty)}</dd>
+                      </div>
+                      <div className="rows__row">
+                        <dt>PPN 11%</dt>
+                        <dd>{usd(tax.ppn)}</dd>
+                      </div>
+                      <div className="rows__row">
+                        <dt>PPh {npwp ? "7,5%" : "10%"}</dt>
+                        <dd>{usd(tax.pph)}</dd>
+                      </div>
+                    </>
+                  )}
+                  <div className="rows__row rows__row--final">
+                    <dt>Pajak impor</dt>
+                    <dd>{rp(tax.taxIDR)}</dd>
+                  </div>
+                </dl>
+
+                <p role="status" className={tax.exceeds ? "stamp stamp--over" : "stamp"}>
+                  {tax.exceeds ? "Lewat $500, siapkan bea cukai" : "Aman, masih di bawah $500"}
+                </p>
+
+                <ConfirmButton
+                  className="destroy--text"
+                  label="Kosongkan nota"
+                  confirmText="Yakin kosongkan?"
+                  onConfirm={clearTaxItems}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  Kosongkan nota
+                </ConfirmButton>
+              </>
+            )}
+
+            <p className="paper__foot">Kurs pajak $1 = Rp&nbsp;16.200. Angka ini perkiraan, nilai resmi dari petugas.</p>
+          </section>
+        </div>
+      </section>
+    </>
   );
 }

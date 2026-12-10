@@ -5,8 +5,7 @@ import Link from "next/link";
 import { Copy, Check } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { orderIDR } from "@/lib/tax";
-
-const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
+import { rp } from "@/lib/fmt";
 
 export default function SummaryPage() {
   const { orders } = useStore();
@@ -21,7 +20,7 @@ export default function SummaryPage() {
   const customers = Object.entries(grouped);
 
   const generateText = () => {
-    let text = "RINGKASAN PESANAN JASTIP\n\n";
+    let text = "RINGKASAN PESANAN JASTIP, 10 Des 2026\n\n";
     for (const [name, items] of customers) {
       let total = 0;
       text += `${name}\n`;
@@ -47,72 +46,79 @@ export default function SummaryPage() {
   };
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1 className="page-title">Ringkasan perjalanan</h1>
-        <p className="lede">
-          {customers.length === 0
-            ? "Rekap pesanan per pelanggan akan muncul di sini."
-            : `${customers.length} pelanggan, siap dikirim satu per satu.`}
-        </p>
-        {customers.length > 0 && (
-          <button type="button" className="btn" onClick={handleCopy}>
-            {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-            {copied ? "Tersalin" : "Salin untuk WhatsApp"}
-          </button>
-        )}
-      </div>
-
-      <p className="sr-only" role="status" aria-live="polite">
-        {copied ? "Ringkasan tersalin ke papan klip." : ""}
-        {copyError ? "Browser menolak akses papan klip. Salin teksnya manual." : ""}
-      </p>
-
-      {copyError && (
-        <p className="form__error">
-          Browser menolak akses papan klip. Buka lewat localhost atau https, atau salin manual dari daftar di bawah.
-        </p>
-      )}
-
-      {customers.length === 0 ? (
-        <div className="strips__empty">
-          <p className="paper__empty-title">Belum ada yang bisa direkap.</p>
-          <p>Ringkasan diambil dari halaman Pesanan. Catat satu pesanan dulu, lalu kembali ke sini.</p>
-          <Link href="/orders" className="btn">
-            Buka pesanan
-          </Link>
+    <>
+      <section className="band band--teal">
+        <div className="wrap page-head">
+          <h1 className="page-title">Ringkasan</h1>
+          <p className="lede">
+            {customers.length === 0
+              ? "Rekap pesanan per pelanggan akan muncul di sini."
+              : `${customers.length} pelanggan, siap dikirim satu per satu.`}
+          </p>
+          {customers.length > 0 ? (
+            <button type="button" className="btn btn--coral" onClick={handleCopy}>
+              {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+              {copied ? "Tersalin" : "Salin untuk WhatsApp"}
+            </button>
+          ) : (
+            <Link href="/orders" className="btn btn--coral">
+              Buka pesanan
+            </Link>
+          )}
         </div>
-      ) : (
-        <div className="strips">
-          {customers.map(([name, items]) => {
-            const total = items.reduce((s, i) => s + orderIDR(i) + i.jastipFee, 0);
-            return (
-              <article key={name} className="strip">
-                <header className="strip__head">
-                  <h2 className="strip__name">{name}</h2>
-                  <span className="micro">{items.length} barang</span>
-                </header>
-                <ul className="strip__lines">
-                  {items.map((item) => (
-                    <li className="strip__line strip__line--plain" key={item.id}>
-                      <span className="strip__what">
-                        {item.itemName}
-                        {item.variant ? `, ${item.variant}` : ""} ×{item.quantity}
-                      </span>
-                      <span className="num">{rp(orderIDR(item) + item.jastipFee)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="paper__tear" aria-hidden="true" />
-                <p className="rows__row rows__row--final">
-                  <span>Total</span>
-                  <span>{rp(total)}</span>
-                </p>
-              </article>
-            );
-          })}
+      </section>
+
+      <section className="band band--paper">
+        <div className="wrap">
+          <p className="sr-only" role="status" aria-live="polite">
+            {copied ? "Ringkasan tersalin ke papan klip." : ""}
+            {copyError ? "Browser menolak akses papan klip. Salin teksnya manual." : ""}
+          </p>
+
+          {copyError && (
+            <p className="field-err">
+              Browser menolak akses papan klip. Buka lewat localhost atau https, atau salin manual dari daftar di bawah.
+            </p>
+          )}
+
+          {customers.length === 0 ? (
+            <div className="strips__empty">
+              <p className="paper__empty-title">Belum ada yang bisa direkap.</p>
+              <p>Ringkasan diambil dari halaman Pesanan. Catat satu pesanan dulu, lalu kembali ke sini.</p>
+            </div>
+          ) : (
+            <div className="strips">
+              {customers.map(([name, items]) => {
+                const total = items.reduce((s, i) => s + orderIDR(i) + i.jastipFee, 0);
+                return (
+                  <article key={name} className="strip">
+                    <header className="strip__head">
+                      <h2 className="strip__name">{name}</h2>
+                      <span className="micro">{items.length} barang</span>
+                    </header>
+                    <ul className="strip__lines">
+                      {items.map((item) => (
+                        <li className="strip__line strip__line--plain" key={item.id}>
+                          <span className="strip__what">
+                            {item.itemName}
+                            {item.variant ? `, ${item.variant}` : ""} ×{item.quantity}
+                          </span>
+                          <span className="num">{rp(orderIDR(item) + item.jastipFee)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="paper__tear" aria-hidden="true" />
+                    <p className="rows__row rows__row--final">
+                      <span>Total</span>
+                      <span>{rp(total)}</span>
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </section>
+    </>
   );
 }

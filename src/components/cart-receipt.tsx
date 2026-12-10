@@ -1,24 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import type { ChangeEvent } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Check, Copy, Plus, Trash2 } from "lucide-react";
 import { DUTY_FREE_USD, USD_TO_IDR, taxFromUSD } from "@/lib/tax";
+import { parseAmount, rp, NBSP } from "@/lib/fmt";
+import { ConfirmButton } from "@/components/confirm-button";
 
 interface Line {
   id: number;
   name: string;
-  qty: number;
-  yen: number;
+  qty: string;
+  yen: string;
 }
 
-const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
-const digits = (e: ChangeEvent<HTMLInputElement>) => Number(e.target.value.replace(/\D/g, "")) || 0;
-const show = (n: number) => (n ? n.toLocaleString("id-ID") : "");
-
 const START: Line[] = [
-  { id: 1, name: "Kamera instax mini 12", qty: 1, yen: 9980 },
-  { id: 2, name: "Film instax mini isi 20", qty: 2, yen: 1480 },
+  { id: 1, name: "Kamera instax mini 12", qty: "1", yen: "9.980" },
+  { id: 2, name: "Film instax mini isi 20", qty: "2", yen: "2.100" },
 ];
 
 export function focusCart() {
@@ -27,97 +24,144 @@ export function focusCart() {
 
 export function CartReceipt() {
   const [lines, setLines] = useState<Line[]>(START);
-  const [kurs, setKurs] = useState(108);
-  const [ongkir, setOngkir] = useState(35000);
+  const [kurs, setKurs] = useState("108");
+  const [ongkir, setOngkir] = useState("35.000");
   const [nextId, setNextId] = useState(3);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [copied, setCopied] = useState(false);
 
+  const touch = (key: string) => setTouched((t) => ({ ...t, [key]: true }));
   const patch = (id: number, change: Partial<Line>) =>
     setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...change } : l)));
 
-  const yenTotal = lines.reduce((s, l) => s + l.qty * l.yen, 0);
-  const goods = Math.round(yenTotal * kurs);
+  const parsed = lines.map((l) => ({
+    line: l,
+    qty: parseAmount(l.qty, { label: "jumlah", integer: true, positive: true, max: 999 }),
+    yen: parseAmount(l.yen, { label: "harga yen", integer: true, positive: true, max: 99999999 }),
+  }));
+  const kursP = parseAmount(kurs, { label: "kurs", positive: true, max: 1000 });
+  const ongkirP = parseAmount(ongkir, { label: "ongkir", integer: true, optional: true, max: 99999999 });
+
+  const rowError = parsed.reduce(
+    (found, p, i) => found || (p.qty.error || p.yen.error ? `Baris ${i + 1}: ${p.qty.error || p.yen.error}` : ""),
+    "",
+  );
+  const firstError = lines.length === 0 ? "Tambah satu barang dulu." : rowError || kursP.error || ongkirP.error;
+  const valid = firstError === "";
+
+  const yenTotal = parsed.reduce((s, p) => s + p.qty.value * p.yen.value, 0);
+  const goods = Math.round(yenTotal * kursP.value);
   const usd = goods / USD_TO_IDR;
   const tax = taxFromUSD(usd, false);
   const duty = Math.round((tax.duty + tax.ppn + tax.pph) * USD_TO_IDR);
-  const exact = goods + ongkir + (tax.exceeds ? tax.taxIDR : 0);
+  const exact = goods + ongkirP.value + (tax.exceeds ? tax.taxIDR : 0);
   const total = Math.ceil(exact / 1000) * 1000;
   const limitIDR = DUTY_FREE_USD * USD_TO_IDR;
   const pct = Math.min(100, Math.round((goods / limitIDR) * 100));
 
+  const copyNota = async () => {
+    const rows = parsed
+      .map((p) => `- ${p.line.name || "Barang"} x${p.qty.value}, ¥${p.yen.value.toLocaleString("id-ID")}`)
+      .join("\n");
+    const text = `Nota titipan, 10 Des 2026\n${rows}\nKurs ¥1 = Rp${NBSP}${kursP.value}\nOngkir ${rp(ongkirP.value)}\nPajak impor ${rp(tax.exceeds ? duty : 0)}\nTotal ${rp(total)}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <section className="cart" id="nota" aria-label="Nota belanja yang bisa diubah">
-      <div className="cart__bar">
-        <span className="cart__bar-title">Keranjang titipan</span>
-        <span className="cart__stamp">Contoh</span>
-      </div>
-
       <div className="cart__paper">
         <div className="cart__head">
-          <p className="cart__store">Don Quijote Shibuya</p>
-          <p className="cart__meta">9 Des 2026, 14:32 · Nota 0412</p>
+          <div>
+            <p className="cart__store">Don Quijote Shibuya</p>
+            <p className="cart__meta">10 Des 2026, 14.32 · Nota 0412</p>
+          </div>
+          <span className="cart__stamp">Contoh</span>
         </div>
 
         <ul className="cart__items">
-          {lines.map((l, i) => (
-            <li className="cart__item" key={l.id}>
-              <label className="sr-only" htmlFor={`name-${l.id}`}>
-                Nama barang {i + 1}
-              </label>
-              <input
-                id={`name-${l.id}`}
-                className="cart__name"
-                value={l.name}
-                onChange={(e) => patch(l.id, { name: e.target.value })}
-                placeholder="Nama barang"
-                autoComplete="off"
-              />
-              <label className="sr-only" htmlFor={`qty-${l.id}`}>
-                Jumlah {l.name || `barang ${i + 1}`}
-              </label>
-              <span className="cart__qty">
-                <span aria-hidden="true">×</span>
-                <input
-                  id={`qty-${l.id}`}
-                  className="cart__field cart__field--qty"
-                  inputMode="numeric"
-                  value={show(l.qty)}
-                  onChange={(e) => patch(l.id, { qty: digits(e) })}
-                />
-              </span>
-              <label className="sr-only" htmlFor={`yen-${l.id}`}>
-                Harga satuan {l.name || `barang ${i + 1}`} dalam yen
-              </label>
-              <span className="cart__yen">
-                <span aria-hidden="true">¥</span>
-                <input
-                  id={i === 0 ? "cart-first" : `yen-${l.id}`}
-                  className="cart__field"
-                  inputMode="numeric"
-                  value={show(l.yen)}
-                  onChange={(e) => patch(l.id, { yen: digits(e) })}
-                />
-              </span>
-              <button
-                type="button"
-                className="cart__remove"
-                onClick={() => setLines((ls) => ls.filter((x) => x.id !== l.id))}
-                aria-label={`Hapus ${l.name || `barang ${i + 1}`}`}
-              >
-                <Trash2 size={18} aria-hidden="true" />
-              </button>
-            </li>
-          ))}
+          {parsed.map(({ line: l, qty, yen }, i) => {
+            const showQty = qty.error && (touched[`q${l.id}`] || l.qty !== "");
+            const showYen = yen.error && (touched[`y${l.id}`] || l.yen !== "");
+            return (
+              <li className="cart__item" key={l.id}>
+                <div className="cart__itemrow">
+                  <label className="sr-only" htmlFor={`name-${l.id}`}>
+                    Nama barang {i + 1}
+                  </label>
+                  <input
+                    id={`name-${l.id}`}
+                    className="cart__name"
+                    value={l.name}
+                    onChange={(e) => patch(l.id, { name: e.target.value })}
+                    placeholder="Nama barang"
+                    autoComplete="off"
+                  />
+                  <label className="cart__qty">
+                    <span className="sr-only">Jumlah {l.name || `barang ${i + 1}`}</span>
+                    <span aria-hidden="true">×</span>
+                    <input
+                      className="cart__field cart__field--qty"
+                      inputMode="numeric"
+                      value={l.qty}
+                      aria-invalid={showQty ? true : undefined}
+                      aria-describedby={showQty ? `err-q${l.id}` : undefined}
+                      onBlur={() => touch(`q${l.id}`)}
+                      onChange={(e) => patch(l.id, { qty: e.target.value })}
+                    />
+                  </label>
+                  <label className="cart__yen">
+                    <span className="sr-only">Harga satuan {l.name || `barang ${i + 1}`} dalam yen</span>
+                    <span aria-hidden="true">¥</span>
+                    <input
+                      id={i === 0 ? "cart-first" : `yen-${l.id}`}
+                      className="cart__field"
+                      inputMode="numeric"
+                      placeholder="Harga"
+                      value={l.yen}
+                      aria-invalid={showYen ? true : undefined}
+                      aria-describedby={showYen ? `err-y${l.id}` : undefined}
+                      onBlur={() => touch(`y${l.id}`)}
+                      onChange={(e) => patch(l.id, { yen: e.target.value })}
+                    />
+                  </label>
+                  <ConfirmButton
+                    className="destroy--icon"
+                    label={`Hapus ${l.name || `barang ${i + 1}`}`}
+                    onConfirm={() => setLines((ls) => ls.filter((x) => x.id !== l.id))}
+                  >
+                    <Trash2 size={18} aria-hidden="true" />
+                  </ConfirmButton>
+                </div>
+                {showQty && (
+                  <p className="field-err" id={`err-q${l.id}`}>
+                    {qty.error}
+                  </p>
+                )}
+                {showYen && (
+                  <p className="field-err" id={`err-y${l.id}`}>
+                    {yen.error}
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
 
         <button
           type="button"
           className="cart__add"
           onClick={() => {
-            setLines((ls) => [...ls, { id: nextId, name: "", qty: 1, yen: 0 }]);
+            setLines((ls) => [...ls, { id: nextId, name: "", qty: "1", yen: "" }]);
             setNextId(nextId + 1);
           }}
         >
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={18} aria-hidden="true" />
           Tambah barang
         </button>
 
@@ -126,25 +170,37 @@ export function CartReceipt() {
         <dl className="cart__sum">
           <div className="cart__row">
             <dt>Subtotal</dt>
-            <dd>¥{yenTotal.toLocaleString("id-ID")}</dd>
+            <dd>
+              ¥{NBSP}
+              {yenTotal.toLocaleString("id-ID")}
+            </dd>
           </div>
           <div className="cart__row">
             <dt>
               <label htmlFor="kurs">Kurs ¥1 =</label>
             </dt>
             <dd>
-              <span className="cart__yen cart__yen--kurs">
+              <span className="cart__yen">
                 <span aria-hidden="true">Rp</span>
                 <input
                   id="kurs"
-                  className="cart__field"
-                  inputMode="numeric"
-                  value={show(kurs)}
-                  onChange={(e) => setKurs(digits(e))}
+                  className="cart__field cart__field--wide"
+                  inputMode="decimal"
+                  value={kurs}
+                  aria-invalid={kursP.error ? true : undefined}
+                  aria-describedby={kursP.error ? "err-kurs" : undefined}
+                  onChange={(e) => setKurs(e.target.value)}
                 />
               </span>
             </dd>
           </div>
+          {kursP.error && (
+            <div>
+              <dd className="field-err" id="err-kurs">
+                {kursP.error}
+              </dd>
+            </div>
+          )}
           <div className="cart__row">
             <dt>Harga barang</dt>
             <dd>{rp(goods)}</dd>
@@ -154,21 +210,30 @@ export function CartReceipt() {
               <label htmlFor="ongkir">Ongkir</label>
             </dt>
             <dd>
-              <span className="cart__yen cart__yen--kurs">
+              <span className="cart__yen">
                 <span aria-hidden="true">Rp</span>
                 <input
                   id="ongkir"
-                  className="cart__field"
+                  className="cart__field cart__field--wide"
                   inputMode="numeric"
-                  value={show(ongkir)}
-                  onChange={(e) => setOngkir(digits(e))}
+                  value={ongkir}
+                  aria-invalid={ongkirP.error ? true : undefined}
+                  aria-describedby={ongkirP.error ? "err-ongkir" : undefined}
+                  onChange={(e) => setOngkir(e.target.value)}
                 />
               </span>
             </dd>
           </div>
+          {ongkirP.error && (
+            <div>
+              <dd className="field-err" id="err-ongkir">
+                {ongkirP.error}
+              </dd>
+            </div>
+          )}
           <div className={tax.exceeds ? "cart__row cart__row--duty" : "cart__row"}>
-            <dt>Bea masuk + PPN + PPh</dt>
-            <dd>{tax.exceeds ? rp(duty) : "Rp 0"}</dd>
+            <dt>Pajak impor</dt>
+            <dd>{rp(tax.exceeds ? duty : 0)}</dd>
           </div>
         </dl>
 
@@ -189,15 +254,25 @@ export function CartReceipt() {
           </div>
           <p className="cart__status" role="status">
             {tax.exceeds
-              ? `Lewat $500: bea masuk 10%, PPN 11%, PPh 10% dihitung dari selisihnya.`
+              ? "Lewat $500: bea masuk 10%, PPN 11%, PPh 10% dihitung dari selisihnya."
               : "Masih di bawah $500, tidak kena bea masuk."}
           </p>
         </div>
 
         <p className="cart__total">
-          <span>Total, dibulatkan ke atas</span>
-          <span className="cart__total-fig">{rp(total)}</span>
+          <span className="cart__total-label">Total, dibulatkan ke atas</span>
+          <span className="cart__total-fig">{valid ? rp(total) : `Rp${NBSP}–`}</span>
         </p>
+
+        <div className="cart__copy">
+          <button type="button" className="btn btn--block" disabled={!valid} onClick={copyNota} aria-describedby="copy-reason">
+            {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+            {copied ? "Tersalin" : "Salin nota"}
+          </button>
+          <p className="cart__reason" id="copy-reason">
+            {valid ? "Teks nota siap ditempel ke WhatsApp." : `Belum bisa disalin. ${firstError}`}
+          </p>
+        </div>
 
         <div className="cart__barcode" aria-hidden="true" />
         <p className="cart__foot">Terima kasih sudah titip. Kurs contoh, harga bisa berubah di toko.</p>
