@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { parseAmount, rp } from "@/lib/fmt";
 
 export default function MarginPage() {
@@ -22,8 +22,16 @@ export default function MarginPage() {
   const f = feeP.value;
   const anyError = costP.error || profitP.error || taxP.error || feeP.error;
 
-  const subtotal = c + t + p;
-  const feeAmount = Math.round(subtotal * (f / 100));
+  const live = c > 0 && !anyError ? { c, t, p, f } : null;
+  const [kept, setKept] = useState<{ c: number; t: number; p: number; f: number } | null>(null);
+  useEffect(() => {
+    if (live) setKept(live);
+  }, [live?.c, live?.t, live?.p, live?.f]);
+  const quote = live ?? (anyError ? kept : null);
+  const stale = !live && Boolean(quote);
+
+  const subtotal = quote ? quote.c + quote.t + quote.p : 0;
+  const feeAmount = quote ? Math.round(subtotal * (quote.f / 100)) : 0;
   const total = subtotal + feeAmount;
 
   const fields = [
@@ -32,7 +40,8 @@ export default function MarginPage() {
     { id: "tax", label: "Pajak impor per barang", hint: "Ambil dari halaman Bea cukai", value: tax, set: setTax, res: taxP },
   ];
 
-  const show = (id: string, error: string) => Boolean(error && touched[id]);
+  const raw: Record<string, string> = { cost, profit, tax, fee };
+  const show = (id: string, error: string) => Boolean(error && (touched[id] || raw[id].trim() !== ""));
   const blur = (id: string) => () => setTouched((x) => ({ ...x, [id]: true }));
   const feeErr = show("fee", feeP.error);
   const shownError = fields.some((x) => show(x.id, x.res.error)) || feeErr;
@@ -108,29 +117,36 @@ export default function MarginPage() {
           <section className="paper" aria-label="Penawaran harga">
             <div className="paper__head">
               <p className="paper__store">Penawaran</p>
-              <p className="paper__meta">Harga jual ke pelanggan · platform {f}%</p>
+              <p className="paper__meta">
+                Harga jual ke pelanggan{quote ? ` · platform ${quote.f.toLocaleString("id-ID")}%` : ""}
+              </p>
             </div>
 
-            {c > 0 && !anyError ? (
+            {quote ? (
               <>
+                {stale && (
+                  <p className="paper__stale" role="status">
+                    Masih memakai angka terakhir yang benar. Betulkan kolom bertanda merah untuk menghitung ulang.
+                  </p>
+                )}
                 <dl className="rows">
                   <div className="rows__row">
                     <dt>Harga barang</dt>
-                    <dd>{rp(c)}</dd>
+                    <dd>{rp(quote.c)}</dd>
                   </div>
-                  {t > 0 && (
+                  {quote.t > 0 && (
                     <div className="rows__row">
                       <dt>Pajak impor</dt>
-                      <dd>{rp(t)}</dd>
+                      <dd>{rp(quote.t)}</dd>
                     </div>
                   )}
                   <div className="rows__row">
                     <dt>Untung</dt>
-                    <dd>{rp(p)}</dd>
+                    <dd>{rp(quote.p)}</dd>
                   </div>
-                  {f > 0 && (
+                  {quote.f > 0 && (
                     <div className="rows__row">
-                      <dt>Biaya platform {f}%</dt>
+                      <dt>Biaya platform {quote.f.toLocaleString("id-ID")}%</dt>
                       <dd>{rp(feeAmount)}</dd>
                     </div>
                   )}

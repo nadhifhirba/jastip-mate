@@ -4,21 +4,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { calculateTax, progressPercent, CURRENCY_LABELS, toUSD, USD_TO_IDR } from "@/lib/tax";
+import { calculateTax, progressPercent, CURRENCY_LABELS, CURRENCY_SYMBOL as symbols, toUSD, USD_TO_IDR } from "@/lib/tax";
 import type { TaxItem } from "@/lib/store";
 import { parseAmount, rp, usd } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 
 const currencies = Object.keys(CURRENCY_LABELS) as TaxItem["currency"][];
-
-const symbols: Record<TaxItem["currency"], string> = {
-  JPY: "¥",
-  KRW: "₩",
-  THB: "฿",
-  SGD: "S$",
-  USD: "$",
-  MYR: "RM",
-};
 
 export default function CalculatorPage() {
   const { taxItems, addTaxItem, removeTaxItem, clearTaxItems, npwp, toggleNpwp } = useStore();

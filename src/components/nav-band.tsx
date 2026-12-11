@@ -31,7 +31,7 @@ export function NavBand() {
                 <span className="menu__desc">
                   {pathname === item.href ? "Sedang dibuka." : item.desc}
                 </span>
-                <ArrowRight size={28} aria-hidden="true" className="menu__arrow" />
+                <ArrowRight size={20} aria-hidden="true" className="menu__arrow" />
               </Link>
             </li>
           ))}

@@ -21,6 +21,18 @@ export const CURRENCY_LABELS: Record<TaxItem["currency"], string> = {
   MYR: "RM Ringgit Malaysia",
 };
 
+export const CURRENCY_SYMBOL: Record<TaxItem["currency"], string> = {
+  JPY: "¥",
+  KRW: "₩",
+  THB: "฿",
+  SGD: "S$",
+  USD: "$",
+  MYR: "RM",
+};
+
+export const foreign = (price: number, currency: TaxItem["currency"]) =>
+  `${CURRENCY_SYMBOL[currency]}${price.toLocaleString("id-ID")}`;
+
 export function toUSD(price: number, currency: TaxItem["currency"]) {
   return price * EXCHANGE[currency];
 }
@@ -63,4 +75,27 @@ export function taxFromUSD(total: number, hasNpwp: boolean) {
 
 export function progressPercent(items: TaxItem[]) {
   return Math.min(100, Math.round((totalUSD(items) / 500) * 100));
+}
+
+export function dutyShares(orders: Order[], hasNpwp: boolean) {
+  const byCustomer = new Map<string, number>();
+  for (const o of orders) {
+    byCustomer.set(o.customerName, (byCustomer.get(o.customerName) ?? 0) + toUSD(o.price * o.quantity, o.currency));
+  }
+  const total = [...byCustomer.values()].reduce((sum, value) => sum + value, 0);
+  const tax = taxFromUSD(total, hasNpwp);
+  const shares = new Map<string, number>();
+  if (tax.exceeds && total > 0) {
+    const names = [...byCustomer.keys()];
+    let given = 0;
+    names.forEach((name, index) => {
+      const part =
+        index === names.length - 1
+          ? tax.taxIDR - given
+          : Math.round((tax.taxIDR * (byCustomer.get(name) ?? 0)) / total / 100) * 100;
+      given += part;
+      shares.set(name, part);
+    });
+  }
+  return { totalUSD: total, taxIDR: tax.taxIDR, exceeds: tax.exceeds, shares };
 }

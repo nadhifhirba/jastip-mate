@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Copy, Check, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { orderIDR } from "@/lib/tax";
+import { dutyShares, foreign, orderIDR } from "@/lib/tax";
 import { rp } from "@/lib/fmt";
 
 export default function SummaryPage() {
-  const { orders } = useStore();
+  const { orders, npwp } = useStore();
+  const duty = dutyShares(orders, npwp);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
 
@@ -20,14 +21,25 @@ export default function SummaryPage() {
   const customers = Object.entries(grouped);
 
   const generateText = () => {
-    let text = "RINGKASAN PESANAN JASTIP, 10 Des 2026\n\n";
+    const today = new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(new Date());
+    let text = `RINGKASAN PESANAN JASTIP, ${today}\n\n`;
     for (const [name, items] of customers) {
       let total = 0;
       text += `${name}\n`;
       for (const item of items) {
         const itemTotal = orderIDR(item) + item.jastipFee;
         total += itemTotal;
-        text += `  - ${item.itemName}${item.variant ? ` (${item.variant})` : ""} ×${item.quantity}, ${item.price.toLocaleString("id-ID")} ${item.currency} = ${rp(orderIDR(item))} + fee ${rp(item.jastipFee)}\n`;
+        text += `  - ${item.itemName}${item.variant ? ` (${item.variant})` : ""} ×${item.quantity}, ${foreign(item.price, item.currency)} = ${rp(orderIDR(item))} + fee ${rp(item.jastipFee)}\n`;
+      }
+      const share = duty.shares.get(name) ?? 0;
+      if (share > 0) {
+        total += share;
+        text += `  Bagian bea cukai: ${rp(share)}\n`;
       }
       text += `  Total: ${rp(total)}\n\n`;
     }
@@ -89,7 +101,8 @@ export default function SummaryPage() {
           ) : (
             <div className="strips">
               {customers.map(([name, items]) => {
-                const total = items.reduce((s, i) => s + orderIDR(i) + i.jastipFee, 0);
+                const share = duty.shares.get(name) ?? 0;
+                const total = items.reduce((s, i) => s + orderIDR(i) + i.jastipFee, share);
                 return (
                   <article key={name} className="strip">
                     <header className="strip__head">
@@ -106,6 +119,12 @@ export default function SummaryPage() {
                           <span className="num">{rp(orderIDR(item) + item.jastipFee)}</span>
                         </li>
                       ))}
+                      {share > 0 && (
+                        <li className="strip__line strip__line--plain">
+                          <span className="strip__what">Bagian bea cukai</span>
+                          <span className="num">{rp(share)}</span>
+                        </li>
+                      )}
                     </ul>
                     <div className="paper__tear" aria-hidden="true" />
                     <p className="rows__row rows__row--final">

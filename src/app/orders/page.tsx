@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { Order } from "@/lib/store";
-import { CURRENCY_LABELS, orderIDR } from "@/lib/tax";
-import { parseAmount, rp } from "@/lib/fmt";
+import { CURRENCY_LABELS, DUTY_FREE_USD, dutyShares, foreign, orderIDR } from "@/lib/tax";
+import { parseAmount, rp, usd } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 
 const statusLabel: Record<Order["status"], string> = {
@@ -24,11 +24,16 @@ const blankForm = {
   quantity: "1",
   price: "",
   currency: "JPY" as Order["currency"],
-  jastipFee: "",
+  jastipFee: "25000",
 };
 
+const notaId = (name: string) => `nota-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
 export default function OrdersPage() {
-  const { orders, addOrder, updateOrderStatus, removeOrder } = useStore();
+  const { orders, addOrder, updateOrderStatus, removeOrder, npwp } = useStore();
+  const [fresh, setFresh] = useState<string | null>(null);
+  const freshTimer = useRef<number | undefined>(undefined);
+  const duty = dutyShares(orders, npwp);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Order["status"] | "all">("all");
@@ -72,10 +77,25 @@ export default function OrdersPage() {
       status: "pending",
       createdAt: Date.now(),
     });
-    setForm(blankForm);
+    setForm({ ...blankForm, jastipFee: String(feeP.value) });
     setTouched({});
     setShowForm(false);
+    setSearch("");
+    setFilter("all");
+    setFresh(form.customerName.trim());
   };
+
+  useEffect(() => {
+    if (!fresh) return;
+    const target = document.getElementById(notaId(fresh));
+    if (target) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+    }
+    window.clearTimeout(freshTimer.current);
+    freshTimer.current = window.setTimeout(() => setFresh(null), 2400);
+  }, [fresh]);
 
   const advance = (order: Order) => {
     const idx = statusFlow.indexOf(order.status);
@@ -186,7 +206,7 @@ export default function OrdersPage() {
                   <label className="field__label" htmlFor="fee">
                     Fee jastip (rupiah)
                   </label>
-                  <input {...field("fee", "fee", form.jastipFee)} className="input" value={form.jastipFee} onChange={(e) => set({ jastipFee: e.target.value })} inputMode="numeric" placeholder="25000" />
+                  <input {...field("fee", "fee", form.jastipFee)} className="input" value={form.jastipFee} onChange={(e) => set({ jastipFee: e.target.value })} inputMode="numeric" />
                   {err("fee", "fee", form.jastipFee)}
                 </div>
               </div>
@@ -228,58 +248,15 @@ export default function OrdersPage() {
           )}
 
           {orders.length === 0 ? (
-            <div className="strips">
-              <article className="strip strip--sample" aria-label="Contoh nota pelanggan">
-                <header className="strip__head">
-                  <h2 className="strip__name">Rani</h2>
-                  <span className="cart__stamp">Contoh</span>
-                </header>
-                <ul className="strip__lines">
-                  <li className="strip__line">
-                    <span className="strip__what">
-                      Kamera instax mini 12 ×1
-                      <span className="micro">¥9.980</span>
-                    </span>
-                    <span className="status" data-state="purchased">
-                      Dibeli
-                    </span>
-                    <span className="num">{rp(1077840)}</span>
-                  </li>
-                  <li className="strip__line">
-                    <span className="strip__what">
-                      Film instax mini isi 20 ×2
-                      <span className="micro">¥2.100</span>
-                    </span>
-                    <span className="status" data-state="pending">
-                      Menunggu
-                    </span>
-                    <span className="num">{rp(453600)}</span>
-                  </li>
-                </ul>
-                <div className="paper__tear" aria-hidden="true" />
-                <dl className="rows">
-                  <div className="rows__row">
-                    <dt>Subtotal</dt>
-                    <dd>{rp(1531440)}</dd>
-                  </div>
-                  <div className="rows__row">
-                    <dt>Fee jastip</dt>
-                    <dd>{rp(50000)}</dd>
-                  </div>
-                  <div className="rows__row rows__row--final">
-                    <dt>Total</dt>
-                    <dd>{rp(1581440)}</dd>
-                  </div>
-                </dl>
-              </article>
+            showForm ? null : (
               <div className="strips__empty">
                 <p className="paper__empty-title">Belum ada pesanan.</p>
-                <p>Pesanan pertama biasanya dimulai dari satu barang yang dititipkan lewat chat. Begini bentuk nota tiap pelanggan nanti.</p>
+                <p>Catat barang pertama yang dititipkan lewat chat. Tiap pelanggan dapat satu nota berisi harga, status, dan fee.</p>
                 <button type="button" className="btn" onClick={() => setShowForm(true)}>
                   Catat pesanan
                 </button>
               </div>
-            </div>
+            )
           ) : filtered.length === 0 ? (
             <div className="strips__empty">
               <p className="paper__empty-title">Tidak ada yang cocok.</p>
@@ -287,13 +264,49 @@ export default function OrdersPage() {
             </div>
           ) : (
             <>
+              <section className="koper" aria-labelledby="koper-title">
+                <div className="koper__head">
+                  <h2 className="koper__title" id="koper-title">
+                    Koper pulang
+                  </h2>
+                  <p className="koper__sum">
+                    {usd(duty.totalUSD)} dari batas {usd(DUTY_FREE_USD)}
+                  </p>
+                </div>
+                <div
+                  className="meter"
+                  role="meter"
+                  aria-valuemin={0}
+                  aria-valuemax={DUTY_FREE_USD}
+                  aria-valuenow={Math.round(duty.totalUSD)}
+                  aria-label="Nilai barang di koper terhadap batas bebas bea"
+                >
+                  <div
+                    className={duty.exceeds ? "meter__fill meter__fill--over" : "meter__fill"}
+                    style={{ width: `${Math.min(100, (duty.totalUSD / DUTY_FREE_USD) * 100)}%` }}
+                  />
+                </div>
+                <p className="koper__note">
+                  {duty.exceeds
+                    ? `Lewat ${usd(duty.totalUSD - DUTY_FREE_USD)}. Perkiraan bea masuk, PPN, dan PPh ${rp(duty.taxIDR)}, dibagi ke ${duty.shares.size} pelanggan sesuai nilai barangnya dan sudah masuk ke tiap nota.`
+                    : `Sisa ${usd(DUTY_FREE_USD - duty.totalUSD)} sebelum kena bea. Selama di bawah batas, nota tidak memuat bea cukai.`}
+                </p>
+              </section>
               <p className="hint">Tekan tombol status di tiap baris untuk memindahkan barang ke tahap berikutnya.</p>
               <div className="strips">
                 {Object.entries(byCustomer).map(([name, items]) => {
                   const sub = items.reduce((s, o) => s + orderIDR(o), 0);
                   const fees = items.reduce((s, o) => s + o.jastipFee, 0);
+                  const share = duty.shares.get(name) ?? 0;
                   return (
-                    <article key={name} className="strip" aria-label={`Nota ${name}`}>
+                    <article
+                      key={name}
+                      id={notaId(name)}
+                      tabIndex={-1}
+                      className="strip"
+                      data-fresh={fresh === name ? true : undefined}
+                      aria-label={`Nota ${name}`}
+                    >
                       <header className="strip__head">
                         <h2 className="strip__name">{name}</h2>
                         <span className="micro">{items.length} barang</span>
@@ -307,7 +320,7 @@ export default function OrdersPage() {
                                 {o.itemName}
                                 {o.variant ? `, ${o.variant}` : ""} ×{o.quantity}
                                 <span className="micro">
-                                  {o.price.toLocaleString("id-ID")} {o.currency}
+                                  {foreign(o.price, o.currency)}
                                 </span>
                               </span>
                               {next ? (
@@ -348,9 +361,15 @@ export default function OrdersPage() {
                           <dt>Fee jastip</dt>
                           <dd>{rp(fees)}</dd>
                         </div>
+                        {share > 0 && (
+                          <div className="rows__row">
+                            <dt>Bagian bea cukai</dt>
+                            <dd>{rp(share)}</dd>
+                          </div>
+                        )}
                         <div className="rows__row rows__row--final">
                           <dt>Total</dt>
-                          <dd>{rp(sub + fees)}</dd>
+                          <dd>{rp(sub + fees + share)}</dd>
                         </div>
                       </dl>
                     </article>
