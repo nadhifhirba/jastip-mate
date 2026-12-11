@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -34,6 +34,10 @@ export default function OrdersPage() {
   const [filter, setFilter] = useState<Order["status"] | "all">("all");
   const [form, setForm] = useState(blankForm);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("baru")) setShowForm(true);
+  }, []);
 
   const customerError = form.customerName.trim() === "" ? "Isi nama pelanggan." : "";
   const itemError = form.itemName.trim() === "" ? "Isi nama barang." : "";
@@ -121,8 +125,8 @@ export default function OrdersPage() {
             aria-expanded={showForm}
             aria-controls="order-form"
           >
-            <Plus size={18} aria-hidden="true" />
-            {showForm ? "Tutup formulir" : "Pesanan baru"}
+            {showForm ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+            Catat pesanan
           </button>
         </div>
       </section>

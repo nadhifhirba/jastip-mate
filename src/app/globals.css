@@ -206,7 +206,7 @@ main:focus {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(120px, 31vw, 400px);
+  font-size: clamp(84px, 22vw, 280px);
   line-height: 0.82;
   letter-spacing: -0.04em;
   color: var(--teal);
@@ -253,8 +253,8 @@ main:focus {
 .page-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(56px, 11vw, 160px);
-  line-height: 0.95;
+  font-size: clamp(40px, 5.5vw, 72px);
+  line-height: 1;
   letter-spacing: -0.03em;
   color: var(--paper);
 }
@@ -268,12 +268,13 @@ main:focus {
   color: var(--muted);
 }
 .page-head .lede {
-  margin-top: 20px;
+  margin-top: 12px;
+  font-size: 19px;
   color: var(--on-teal);
   max-width: 44ch;
 }
 .page-head .btn {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .hint {
@@ -410,7 +411,7 @@ main:focus {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px 48px;
-  margin-top: 32px;
+  margin-top: 56px;
 }
 .hero__actions {
   display: flex;
@@ -837,8 +838,11 @@ main:focus {
 }
 
 /* inner pages */
+.band:has(> .page-head) {
+  padding-block: 32px;
+}
 .page-head {
-  padding-block: 24px 16px;
+  padding-block: 0;
 }
 .split {
   display: grid;
@@ -1175,13 +1179,13 @@ main:focus {
     padding-block: 32px;
   }
   .page-title {
-    font-size: 52px;
+    font-size: 40px;
   }
   .lede {
     font-size: 19px;
   }
-  .page-head {
-    padding-block: 8px 8px;
+  .band:has(> .page-head) {
+    padding-block: 24px;
   }
   .paper,
   .strip {

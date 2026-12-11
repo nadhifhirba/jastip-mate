@@ -32,7 +32,10 @@ export default function MarginPage() {
     { id: "tax", label: "Pajak impor per barang", hint: "Ambil dari halaman Bea cukai", value: tax, set: setTax, res: taxP },
   ];
 
-  const show = (id: string, value: string, error: string) => error && (touched[id] || value !== "");
+  const show = (id: string, error: string) => Boolean(error && touched[id]);
+  const blur = (id: string) => () => setTouched((x) => ({ ...x, [id]: true }));
+  const feeErr = show("fee", feeP.error);
+  const shownError = fields.some((x) => show(x.id, x.res.error)) || feeErr;
 
   return (
     <>
@@ -47,7 +50,7 @@ export default function MarginPage() {
         <div className="wrap split">
           <div className="form">
             {fields.map((field) => {
-              const err = show(field.id, field.value, field.res.error);
+              const err = show(field.id, field.res.error);
               return (
                 <div className="field" key={field.id}>
                   <label className="field__label" htmlFor={field.id}>
@@ -63,7 +66,7 @@ export default function MarginPage() {
                       inputMode="numeric"
                       value={field.value}
                       onChange={(e) => field.set(e.target.value)}
-                      onBlur={() => setTouched((x) => ({ ...x, [field.id]: true }))}
+                      onBlur={blur(field.id)}
                       aria-invalid={err ? true : undefined}
                       aria-describedby={err ? `err-${field.id}` : undefined}
                       placeholder={field.hint}
@@ -88,10 +91,11 @@ export default function MarginPage() {
                 inputMode="decimal"
                 value={fee}
                 onChange={(e) => setFee(e.target.value)}
-                aria-invalid={feeP.error ? true : undefined}
-                aria-describedby={feeP.error ? "err-fee" : undefined}
+                onBlur={blur("fee")}
+                aria-invalid={feeErr ? true : undefined}
+                aria-describedby={feeErr ? "err-fee" : undefined}
               />
-              {feeP.error && (
+              {feeErr && (
                 <p className="field-err" id="err-fee">
                   {feeP.error}
                 </p>
@@ -139,9 +143,9 @@ export default function MarginPage() {
               </>
             ) : (
               <div className="paper__empty">
-                <p className="paper__empty-title">{anyError ? "Ada angka yang perlu dibetulkan." : "Belum ada harga."}</p>
+                <p className="paper__empty-title">{shownError ? "Ada angka yang perlu dibetulkan." : "Belum ada harga."}</p>
                 <p>
-                  {anyError
+                  {shownError
                     ? "Betulkan kolom yang bertanda merah, harga jual muncul di sini."
                     : "Isi harga barang dari formulir. Pajak dan biaya platform boleh dikosongkan dulu."}
                 </p>

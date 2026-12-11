@@ -48,6 +48,9 @@ export function CartReceipt() {
   );
   const firstError = lines.length === 0 ? "Tambah satu barang dulu." : rowError || kursP.error || ongkirP.error;
   const valid = firstError === "";
+  const rowsOk = lines.length > 0 && rowError === "";
+  const priceOk = rowsOk && kursP.error === "";
+  const dash = `Rp${NBSP}–`;
 
   const yenTotal = parsed.reduce((s, p) => s + p.qty.value * p.yen.value, 0);
   const goods = Math.round(yenTotal * kursP.value);
@@ -57,7 +60,7 @@ export function CartReceipt() {
   const exact = goods + ongkirP.value + (tax.exceeds ? tax.taxIDR : 0);
   const total = Math.ceil(exact / 1000) * 1000;
   const limitIDR = DUTY_FREE_USD * USD_TO_IDR;
-  const pct = Math.min(100, Math.round((goods / limitIDR) * 100));
+  const pct = priceOk ? Math.min(100, Math.round((goods / limitIDR) * 100)) : 0;
 
   const copyNota = async () => {
     const rows = parsed
@@ -172,7 +175,7 @@ export function CartReceipt() {
             <dt>Subtotal</dt>
             <dd>
               ¥{NBSP}
-              {yenTotal.toLocaleString("id-ID")}
+              {rowsOk ? yenTotal.toLocaleString("id-ID") : "–"}
             </dd>
           </div>
           <div className="cart__row">
@@ -203,7 +206,7 @@ export function CartReceipt() {
           )}
           <div className="cart__row">
             <dt>Harga barang</dt>
-            <dd>{rp(goods)}</dd>
+            <dd>{priceOk ? rp(goods) : dash}</dd>
           </div>
           <div className="cart__row">
             <dt>
@@ -231,16 +234,16 @@ export function CartReceipt() {
               </dd>
             </div>
           )}
-          <div className={tax.exceeds ? "cart__row cart__row--duty" : "cart__row"}>
+          <div className={priceOk && tax.exceeds ? "cart__row cart__row--duty" : "cart__row"}>
             <dt>Pajak impor</dt>
-            <dd>{rp(tax.exceeds ? duty : 0)}</dd>
+            <dd>{priceOk ? rp(tax.exceeds ? duty : 0) : dash}</dd>
           </div>
         </dl>
 
         <div className="cart__limit">
           <div className="cart__limit-row">
             <span>Batas bebas bea $500 = {rp(limitIDR)}</span>
-            <span>{pct}%</span>
+            <span>{priceOk ? `${pct}%` : "–"}</span>
           </div>
           <div
             className="meter"
@@ -253,7 +256,9 @@ export function CartReceipt() {
             <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />
           </div>
           <p className="cart__status" role="status">
-            {tax.exceeds
+            {!priceOk
+              ? "Angka di nota menunggu baris yang salah dibetulkan."
+              : tax.exceeds
               ? "Lewat $500: bea masuk 10%, PPN 11%, PPh 10% dihitung dari selisihnya."
               : "Masih di bawah $500, tidak kena bea masuk."}
           </p>
@@ -261,7 +266,7 @@ export function CartReceipt() {
 
         <p className="cart__total">
           <span className="cart__total-label">Total, dibulatkan ke atas</span>
-          <span className="cart__total-fig">{valid ? rp(total) : `Rp${NBSP}–`}</span>
+          <span className="cart__total-fig">{valid ? rp(total) : dash}</span>
         </p>
 
         <div className="cart__copy">

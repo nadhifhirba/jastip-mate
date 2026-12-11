@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { orderIDR } from "@/lib/tax";
 import { rp } from "@/lib/fmt";
@@ -55,15 +55,11 @@ export default function SummaryPage() {
               ? "Rekap pesanan per pelanggan akan muncul di sini."
               : `${customers.length} pelanggan, siap dikirim satu per satu.`}
           </p>
-          {customers.length > 0 ? (
+          {customers.length > 0 && (
             <button type="button" className="btn btn--coral" onClick={handleCopy}>
               {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
               {copied ? "Tersalin" : "Salin untuk WhatsApp"}
             </button>
-          ) : (
-            <Link href="/orders" className="btn btn--coral">
-              Buka pesanan
-            </Link>
           )}
         </div>
       </section>
@@ -84,7 +80,11 @@ export default function SummaryPage() {
           {customers.length === 0 ? (
             <div className="strips__empty">
               <p className="paper__empty-title">Belum ada yang bisa direkap.</p>
-              <p>Ringkasan diambil dari halaman Pesanan. Catat satu pesanan dulu, lalu kembali ke sini.</p>
+              <p>Rekap per pelanggan muncul begitu ada pesanan pertama.</p>
+              <Link href="/orders?baru=1" className="btn btn--coral">
+                <Plus size={18} aria-hidden="true" />
+                Catat pesanan pertama
+              </Link>
             </div>
           ) : (
             <div className="strips">
