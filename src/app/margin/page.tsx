@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { parseAmount, rp } from "@/lib/fmt";
+import { useStore } from "@/lib/store";
+import { calculateTax } from "@/lib/tax";
 
 export default function MarginPage() {
   const [cost, setCost] = useState("");
@@ -9,11 +12,21 @@ export default function MarginPage() {
   const [tax, setTax] = useState("");
   const [fee, setFee] = useState("2");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [taxOwn, setTaxOwn] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+
+  const { taxItems, npwp } = useStore();
+  const notaCount = ready ? taxItems.length : 0;
+  const notaTax = notaCount > 0 ? calculateTax(taxItems, npwp).taxIDR : 0;
+  const carried = notaCount > 0 ? Math.round(notaTax / notaCount) : 0;
+  const useCarried = notaCount > 0 && !taxOwn;
+  const taxText = useCarried ? carried.toLocaleString("id-ID") : tax;
 
   const money = { integer: true, max: 999999999 } as const;
   const costP = parseAmount(cost, { ...money, label: "harga barang", positive: true });
   const profitP = parseAmount(profit, { ...money, label: "target keuntungan", optional: true });
-  const taxP = parseAmount(tax, { ...money, label: "pajak", optional: true });
+  const taxP = parseAmount(taxText, { ...money, label: "pajak", optional: true });
   const feeP = parseAmount(fee, { label: "biaya platform", max: 100, optional: true });
 
   const c = costP.value;
@@ -37,10 +50,20 @@ export default function MarginPage() {
   const fields = [
     { id: "cost", label: "Harga barang (rupiah)", hint: "Harga beli di toko, sudah jadi rupiah", value: cost, set: setCost, res: costP },
     { id: "profit", label: "Target keuntungan (rupiah)", hint: "Untung yang Anda ambil per barang", value: profit, set: setProfit, res: profitP },
-    { id: "tax", label: "Pajak impor per barang", hint: "Ambil dari halaman Bea cukai", value: tax, set: setTax, res: taxP },
+    {
+      id: "tax",
+      label: "Pajak impor per barang",
+      hint: "Kosongkan kalau di bawah $500",
+      value: taxText,
+      set: (v: string) => {
+        setTaxOwn(true);
+        setTax(v);
+      },
+      res: taxP,
+    },
   ];
 
-  const raw: Record<string, string> = { cost, profit, tax, fee };
+  const raw: Record<string, string> = { cost, profit, tax: taxText, fee };
   const show = (id: string, error: string) => Boolean(error && (touched[id] || raw[id].trim() !== ""));
   const blur = (id: string) => () => setTouched((x) => ({ ...x, [id]: true }));
   const feeErr = show("fee", feeP.error);
@@ -48,7 +71,7 @@ export default function MarginPage() {
 
   return (
     <>
-      <section className="band band--teal">
+      <section className="band band--paper page-hero">
         <div className="wrap page-head">
           <h1 className="page-title">Margin</h1>
           <p className="lede">Pilih untung yang Anda mau, lihat harga jualnya.</p>
@@ -86,6 +109,7 @@ export default function MarginPage() {
                       {field.res.error}
                     </p>
                   )}
+                  {field.id === "tax" && <TaxSource count={notaCount} total={notaTax} perItem={carried} own={taxOwn} onReset={() => setTaxOwn(false)} />}
                 </div>
               );
             })}
@@ -174,5 +198,44 @@ export default function MarginPage() {
         </div>
       </section>
     </>
+  );
+}
+
+function TaxSource({
+  count,
+  total,
+  perItem,
+  own,
+  onReset,
+}: {
+  count: number;
+  total: number;
+  perItem: number;
+  own: boolean;
+  onReset: () => void;
+}) {
+  if (count === 0) {
+    return (
+      <p className="field__note">
+        Nota <Link href="/calculator">Bea cukai</Link> masih kosong, jadi isi pajaknya sendiri.
+      </p>
+    );
+  }
+  if (own) {
+    return (
+      <p className="field__note">
+        Angka Anda sendiri.{" "}
+        <button type="button" className="text-btn" onClick={onReset}>
+          Pakai dari nota Bea cukai ({rp(perItem)})
+        </button>
+      </p>
+    );
+  }
+  return (
+    <p className="field__note" role="status">
+      {total === 0
+        ? `Diambil dari nota Bea cukai: ${count} barang masih di bawah $500, pajaknya Rp 0.`
+        : `Diambil dari nota Bea cukai: ${rp(total)} dibagi ${count} barang.`}
+    </p>
   );
 }

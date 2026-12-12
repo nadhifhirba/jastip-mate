@@ -8,15 +8,13 @@ export default function Home() {
   return (
     <>
       <section className="band band--paper hero">
-        <div className="wrap">
-          <h1 className="mega" aria-label="Titip">
-            <span aria-hidden="true">
-              Tit<span className="mega__i">ı</span>p
-            </span>
-          </h1>
-          <div className="hero__row">
+        <div className="wrap hero__grid">
+          <div className="hero__copy">
+            <h1 className="hero__title">
+              Hitung titipan dari Jepang sebelum barangnya mendarat<span className="dot" aria-hidden="true" />
+            </h1>
             <p className="lede">
-              Hitung titipan dari Jepang sebelum barangnya mendarat.
+              Ubah harga yen di nota, rupiah dan bea masuknya ikut berubah. Batas bebas bea $500 per penumpang.
             </p>
             <div className="hero__actions">
               <StartLink />
@@ -26,15 +24,14 @@ export default function Home() {
               </Link>
             </div>
           </div>
+          <div className="hero__nota disc">
+            <CartReceipt />
+          </div>
         </div>
       </section>
 
       <section className="band band--teal stage">
-        <div className="wrap stage__inner">
-          <h2 className="stage__title">Ubah angkanya, nota ikut berubah.</h2>
-          <div className="stage__disc">
-            <CartReceipt />
-          </div>
+        <div className="wrap">
           <dl className="facts">
             <div>
               <dt>Batas bebas bea</dt>

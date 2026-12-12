@@ -130,7 +130,7 @@ export default function OrdersPage() {
 
   return (
     <>
-      <section className="band band--teal">
+      <section className="band band--paper page-hero">
         <div className="wrap page-head">
           <h1 className="page-title">Pesanan</h1>
           <p className="lede">
@@ -138,6 +138,7 @@ export default function OrdersPage() {
               ? "Satu nota per pelanggan. Catat pesanan, ubah statusnya saat barang bergerak."
               : `${orders.length} pesanan dari ${new Set(orders.map((o) => o.customerName)).size} pelanggan.`}
           </p>
+          {orders.length > 0 && (
           <button
             type="button"
             className="btn btn--coral"
@@ -148,6 +149,7 @@ export default function OrdersPage() {
             {showForm ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
             Catat pesanan
           </button>
+          )}
         </div>
       </section>
 

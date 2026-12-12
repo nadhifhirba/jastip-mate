@@ -39,7 +39,7 @@ export default function CalculatorPage() {
 
   return (
     <>
-      <section className="band band--teal">
+      <section className="band band--paper page-hero">
         <div className="wrap page-head">
           <h1 className="page-title">Bea cukai</h1>
           <p className="lede">
@@ -144,17 +144,7 @@ export default function CalculatorPage() {
             {taxItems.length === 0 ? (
               <div className="paper__empty">
                 <p className="paper__empty-title">Nota masih kosong.</p>
-                <p>Tambah barang pertama dari formulir. Harganya boleh yen, won, atau dolar.</p>
-                <ul className="ghost-lines" aria-hidden="true">
-                  <li>
-                    <span>Barang 1</span>
-                    <span>$ 0,00</span>
-                  </li>
-                  <li>
-                    <span>Barang 2</span>
-                    <span>$ 0,00</span>
-                  </li>
-                </ul>
+                <p>Barang yang Anda tambah dari formulir muncul di sini, lengkap dengan bea dan pajaknya. Harganya boleh yen, won, atau dolar.</p>
               </div>
             ) : (
               <ul className="paper__items">

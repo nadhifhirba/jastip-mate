@@ -7,6 +7,7 @@ import "@fontsource/zen-kaku-gothic-new/500.css";
 import "@fontsource/zen-kaku-gothic-new/700.css";
 
 import { NavBand } from "@/components/nav-band";
+import { TopLinks } from "@/components/top-links";
 import { Wordmark } from "@/components/wordmark";
 import "./globals.css";
 
@@ -35,9 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <Link href="/" className="mark-link" aria-label="Titip, ke beranda">
               <Wordmark small />
             </Link>
-            <a href="#menu" className="strip-top__menu">
-              Menu
-            </a>
+            <TopLinks />
           </div>
         </div>
 

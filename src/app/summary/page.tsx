@@ -59,7 +59,7 @@ export default function SummaryPage() {
 
   return (
     <>
-      <section className="band band--teal">
+      <section className="band band--paper page-hero">
         <div className="wrap page-head">
           <h1 className="page-title">Ringkasan</h1>
           <p className="lede">
