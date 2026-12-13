@@ -13,7 +13,7 @@ import { Wordmark } from "@/components/wordmark";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  appleWebApp: { capable: true, title: 'Titip' },
+  appleWebApp: { capable: true, title: 'Titip', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
   title: "Titip, hitung bea cukai dan nota jastip dari Jepang",
   description:
