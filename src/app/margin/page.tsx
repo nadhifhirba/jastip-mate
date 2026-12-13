@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { parseAmount, rp } from "@/lib/fmt";
+import { parseAmount, rp, typeAmount } from "@/lib/fmt";
 import { useStore } from "@/lib/store";
 import { calculateTax } from "@/lib/tax";
 
@@ -53,7 +53,7 @@ export default function MarginPage() {
     {
       id: "tax",
       label: "Pajak impor per barang",
-      hint: "Kosongkan kalau di bawah $500",
+      hint: "Kosongkan kalau di bawah US$500",
       value: taxText,
       set: (v: string) => {
         setTaxOwn(true);
@@ -97,7 +97,7 @@ export default function MarginPage() {
                       className="input"
                       inputMode="numeric"
                       value={field.value}
-                      onChange={(e) => field.set(e.target.value)}
+                      onChange={(e) => field.set(typeAmount(e.target.value))}
                       onBlur={blur(field.id)}
                       aria-invalid={err ? true : undefined}
                       aria-describedby={err ? `err-${field.id}` : undefined}
@@ -118,16 +118,21 @@ export default function MarginPage() {
               <label className="field__label" htmlFor="fee">
                 Biaya platform (persen)
               </label>
-              <input
-                id="fee"
-                className="input"
-                inputMode="decimal"
-                value={fee}
-                onChange={(e) => setFee(e.target.value)}
-                onBlur={blur("fee")}
-                aria-invalid={feeErr ? true : undefined}
-                aria-describedby={feeErr ? "err-fee" : undefined}
-              />
+              <div className="prefixed prefixed--suffix">
+                <input
+                  id="fee"
+                  className="input"
+                  inputMode="decimal"
+                  value={fee}
+                  onChange={(e) => setFee(e.target.value)}
+                  onBlur={blur("fee")}
+                  aria-invalid={feeErr ? true : undefined}
+                  aria-describedby={feeErr ? "err-fee" : undefined}
+                />
+                <span className="prefixed__sym prefixed__sym--end" aria-hidden="true">
+                  %
+                </span>
+              </div>
               {feeErr && (
                 <p className="field-err" id="err-fee">
                   {feeP.error}
@@ -234,7 +239,7 @@ function TaxSource({
   return (
     <p className="field__note" role="status">
       {total === 0
-        ? `Diambil dari nota Bea cukai: ${count} barang masih di bawah $500, pajaknya Rp 0.`
+        ? `Diambil dari nota Bea cukai: ${count} barang masih di bawah US$500, pajaknya Rp 0.`
         : `Diambil dari nota Bea cukai: ${rp(total)} dibagi ${count} barang.`}
     </p>
   );

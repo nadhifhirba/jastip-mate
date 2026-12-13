@@ -395,6 +395,10 @@ main:focus {
   .hero__grid {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
     gap: 56px;
+    align-items: start;
+  }
+  .hero__copy {
+    padding-top: 48px;
   }
 }
 
@@ -993,6 +997,14 @@ main:focus {
 }
 .prefixed .input {
   padding-left: 46px;
+}
+.prefixed--suffix .input {
+  padding-left: 14px;
+  padding-right: 40px;
+}
+.prefixed__sym--end {
+  left: auto;
+  right: 14px;
 }
 .prefixed__icon {
   position: absolute;

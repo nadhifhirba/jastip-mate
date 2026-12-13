@@ -17,7 +17,7 @@ export const CURRENCY_LABELS: Record<TaxItem["currency"], string> = {
   KRW: "₩ Won Korea",
   THB: "฿ Baht Thailand",
   SGD: "S$ Dolar Singapura",
-  USD: "$ Dolar AS",
+  USD: "US$ Dolar AS",
   MYR: "RM Ringgit Malaysia",
 };
 
@@ -26,7 +26,7 @@ export const CURRENCY_SYMBOL: Record<TaxItem["currency"], string> = {
   KRW: "₩",
   THB: "฿",
   SGD: "S$",
-  USD: "$",
+  USD: "US$",
   MYR: "RM",
 };
 

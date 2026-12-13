@@ -6,7 +6,7 @@ import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { Order } from "@/lib/store";
 import { CURRENCY_LABELS, DUTY_FREE_USD, dutyShares, foreign, orderIDR } from "@/lib/tax";
-import { parseAmount, rp, usd } from "@/lib/fmt";
+import { parseAmount, rp, typeAmount, usd } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 
 const statusLabel: Record<Order["status"], string> = {
@@ -24,7 +24,7 @@ const blankForm = {
   quantity: "1",
   price: "",
   currency: "JPY" as Order["currency"],
-  jastipFee: "25000",
+  jastipFee: "25.000",
 };
 
 const notaId = (name: string) => `nota-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -43,6 +43,10 @@ export default function OrdersPage() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("baru")) setShowForm(true);
   }, []);
+
+  useEffect(() => {
+    if (showForm) document.getElementById("customer")?.focus();
+  }, [showForm]);
 
   const customerError = form.customerName.trim() === "" ? "Isi nama pelanggan." : "";
   const itemError = form.itemName.trim() === "" ? "Isi nama barang." : "";
@@ -77,7 +81,7 @@ export default function OrdersPage() {
       status: "pending",
       createdAt: Date.now(),
     });
-    setForm({ ...blankForm, jastipFee: String(feeP.value) });
+    setForm({ ...blankForm, jastipFee: feeP.value ? feeP.value.toLocaleString("id-ID") : "" });
     setTouched({});
     setShowForm(false);
     setSearch("");
@@ -141,7 +145,7 @@ export default function OrdersPage() {
           {orders.length > 0 && (
           <button
             type="button"
-            className="btn btn--coral"
+            className="btn"
             onClick={() => setShowForm(!showForm)}
             aria-expanded={showForm}
             aria-controls="order-form"
@@ -189,7 +193,7 @@ export default function OrdersPage() {
                   <label className="field__label" htmlFor="price">
                     Harga satuan di toko
                   </label>
-                  <input {...field("price", "price", form.price)} className="input" value={form.price} onChange={(e) => set({ price: e.target.value })} inputMode="decimal" placeholder="9980" />
+                  <input {...field("price", "price", form.price)} className="input" value={form.price} onChange={(e) => set({ price: typeAmount(e.target.value, true) })} inputMode="decimal" placeholder="9.980" />
                   {err("price", "price", form.price)}
                 </div>
                 <div className="field">
@@ -208,7 +212,7 @@ export default function OrdersPage() {
                   <label className="field__label" htmlFor="fee">
                     Fee jastip (rupiah)
                   </label>
-                  <input {...field("fee", "fee", form.jastipFee)} className="input" value={form.jastipFee} onChange={(e) => set({ jastipFee: e.target.value })} inputMode="numeric" />
+                  <input {...field("fee", "fee", form.jastipFee)} className="input" value={form.jastipFee} onChange={(e) => set({ jastipFee: typeAmount(e.target.value) })} inputMode="numeric" />
                   {err("fee", "fee", form.jastipFee)}
                 </div>
               </div>

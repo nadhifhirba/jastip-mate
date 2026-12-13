@@ -3,7 +3,18 @@ export const NBSP = "\u00A0";
 export const rp = (n: number) => `Rp${NBSP}${n.toLocaleString("id-ID")}`;
 
 export const usd = (n: number) =>
-  `$${NBSP}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `US$${NBSP}${n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+export function typeAmount(raw: string, decimal = false): string {
+  const text = raw.trim();
+  if (text === "") return "";
+  if (!/^[\d.,]+$/.test(text)) return raw;
+  const comma = decimal ? text.lastIndexOf(",") : -1;
+  const whole = (comma >= 0 ? text.slice(0, comma) : text).replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 12);
+  const grouped = whole === "" ? "0" : Number(whole).toLocaleString("id-ID");
+  if (comma < 0) return whole === "" ? "" : grouped;
+  return `${grouped},${text.slice(comma + 1).replace(/\D/g, "").slice(0, 2)}`;
+}
 
 export interface AmountRule {
   label: string;
@@ -31,8 +42,9 @@ export function parseAmount(raw: string, rule: AmountRule): Parsed {
   if (rule.integer) {
     clean = text.replace(/[.,]/g, "");
   } else {
-    if (/^\d{1,3}(\.\d{3})+$/.test(text)) clean = text.replace(/\./g, "");
+    if (/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(text)) clean = text.replace(/\./g, "");
     clean = clean.replace(",", ".");
+    if (clean.endsWith(".")) clean = clean.slice(0, -1);
   }
   const value = Number(clean);
   if (!Number.isFinite(value)) return { value: 0, error: `${cap(rule.label)}: format angka salah.` };

@@ -6,7 +6,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { calculateTax, progressPercent, CURRENCY_LABELS, CURRENCY_SYMBOL as symbols, toUSD, USD_TO_IDR } from "@/lib/tax";
 import type { TaxItem } from "@/lib/store";
-import { parseAmount, rp, usd } from "@/lib/fmt";
+import { parseAmount, rp, typeAmount, usd } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 
 const currencies = Object.keys(CURRENCY_LABELS) as TaxItem["currency"][];
@@ -104,12 +104,12 @@ export default function CalculatorPage() {
                     id="item-price"
                     className="input"
                     value={price}
-                    onChange={(e) => setPrice(e.target.value)}
+                    onChange={(e) => setPrice(typeAmount(e.target.value, true))}
                     onBlur={() => setTouched((t) => ({ ...t, price: true }))}
                     inputMode="decimal"
                     aria-invalid={showPrice ? true : undefined}
                     aria-describedby={showPrice ? "err-price" : "price-hint"}
-                    placeholder="9980"
+                    placeholder="9.980"
                   />
                 </div>
                 {showPrice && (
@@ -121,7 +121,7 @@ export default function CalculatorPage() {
             </div>
 
             <p className="hint" id="price-hint">
-              Isi sesuai mata uang yang dipilih, bukan rupiah.
+              Isi sesuai mata uang yang dipilih, bukan rupiah. Pakai koma untuk sen, contoh 12,50.
             </p>
 
             <div>
@@ -176,7 +176,7 @@ export default function CalculatorPage() {
               <>
                 <div className="cart__limit">
                   <div className="cart__limit-row">
-                    <span>Batas $500</span>
+                    <span>Batas US$500</span>
                     <span>{usd(tax.totalUSD)}</span>
                   </div>
                   <div
@@ -224,7 +224,7 @@ export default function CalculatorPage() {
                 </dl>
 
                 <p role="status" className={tax.exceeds ? "stamp stamp--over" : "stamp"}>
-                  {tax.exceeds ? "Lewat $500, siapkan bea cukai" : "Aman, masih di bawah $500"}
+                  {tax.exceeds ? "Lewat US$500, siapkan bea cukai" : "Aman, masih di bawah US$500"}
                 </p>
 
                 <ConfirmButton
@@ -239,7 +239,7 @@ export default function CalculatorPage() {
               </>
             )}
 
-            <p className="paper__foot">Kurs pajak $1 = Rp&nbsp;16.200. Angka ini perkiraan, nilai resmi dari petugas.</p>
+            <p className="paper__foot">Kurs pajak US$1 = Rp&nbsp;16.200. Angka ini perkiraan, nilai resmi dari petugas.</p>
           </section>
         </div>
       </section>

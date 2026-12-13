@@ -30,11 +30,16 @@ export default function SummaryPage() {
     let text = `RINGKASAN PESANAN JASTIP, ${today}\n\n`;
     for (const [name, items] of customers) {
       let total = 0;
+      let fees = 0;
       text += `${name}\n`;
       for (const item of items) {
-        const itemTotal = orderIDR(item) + item.jastipFee;
-        total += itemTotal;
-        text += `  - ${item.itemName}${item.variant ? ` (${item.variant})` : ""} ×${item.quantity}, ${foreign(item.price, item.currency)} = ${rp(orderIDR(item))} + fee ${rp(item.jastipFee)}\n`;
+        total += orderIDR(item);
+        fees += item.jastipFee;
+        text += `  - ${item.itemName}${item.variant ? ` (${item.variant})` : ""} ×${item.quantity}, ${foreign(item.price, item.currency)} = ${rp(orderIDR(item))}\n`;
+      }
+      if (fees > 0) {
+        total += fees;
+        text += `  Fee jastip: ${rp(fees)}\n`;
       }
       const share = duty.shares.get(name) ?? 0;
       if (share > 0) {
@@ -68,7 +73,7 @@ export default function SummaryPage() {
               : `${customers.length} pelanggan, siap dikirim satu per satu.`}
           </p>
           {customers.length > 0 && (
-            <button type="button" className="btn btn--coral" onClick={handleCopy}>
+            <button type="button" className="btn" onClick={handleCopy}>
               {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
               {copied ? "Tersalin" : "Salin untuk WhatsApp"}
             </button>
@@ -93,7 +98,7 @@ export default function SummaryPage() {
             <div className="strips__empty">
               <p className="paper__empty-title">Belum ada yang bisa direkap.</p>
               <p>Rekap per pelanggan muncul begitu ada pesanan pertama.</p>
-              <Link href="/orders?baru=1" className="btn btn--coral">
+              <Link href="/orders?baru=1" className="btn">
                 <Plus size={18} aria-hidden="true" />
                 Catat pesanan pertama
               </Link>
@@ -102,7 +107,8 @@ export default function SummaryPage() {
             <div className="strips">
               {customers.map(([name, items]) => {
                 const share = duty.shares.get(name) ?? 0;
-                const total = items.reduce((s, i) => s + orderIDR(i) + i.jastipFee, share);
+                const fees = items.reduce((s, i) => s + i.jastipFee, 0);
+                const total = items.reduce((s, i) => s + orderIDR(i), share + fees);
                 return (
                   <article key={name} className="strip">
                     <header className="strip__head">
@@ -116,9 +122,15 @@ export default function SummaryPage() {
                             {item.itemName}
                             {item.variant ? `, ${item.variant}` : ""} ×{item.quantity}
                           </span>
-                          <span className="num">{rp(orderIDR(item) + item.jastipFee)}</span>
+                          <span className="num">{rp(orderIDR(item))}</span>
                         </li>
                       ))}
+                      {fees > 0 && (
+                        <li className="strip__line strip__line--plain">
+                          <span className="strip__what">Fee jastip</span>
+                          <span className="num">{rp(fees)}</span>
+                        </li>
+                      )}
                       {share > 0 && (
                         <li className="strip__line strip__line--plain">
                           <span className="strip__what">Bagian bea cukai</span>

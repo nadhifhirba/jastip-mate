@@ -14,7 +14,7 @@ export default function Home() {
               Hitung titipan dari Jepang sebelum barangnya mendarat<span className="dot" aria-hidden="true" />
             </h1>
             <p className="lede">
-              Ubah harga yen di nota, rupiah dan bea masuknya ikut berubah. Batas bebas bea $500 per penumpang.
+              Ubah harga yen di nota, rupiah dan bea masuknya ikut berubah. Batas bebas bea US$500 per penumpang.
             </p>
             <div className="hero__actions">
               <StartLink />
@@ -35,7 +35,7 @@ export default function Home() {
           <dl className="facts">
             <div>
               <dt>Batas bebas bea</dt>
-              <dd>$500 = Rp&nbsp;8.100.000</dd>
+              <dd>US$500 = Rp&nbsp;8.100.000</dd>
             </div>
             <div>
               <dt>Di atas batas</dt>

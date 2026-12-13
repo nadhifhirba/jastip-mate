@@ -14,7 +14,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Titip, hitung bea cukai dan nota jastip dari Jepang",
   description:
-    "Titip menghitung harga yen jadi rupiah, bea masuk di atas $500, pesanan pelanggan, dan margin jastip. Tanpa akun, data tinggal di browser.",
+    "Titip menghitung harga yen jadi rupiah, bea masuk di atas US$500, pesanan pelanggan, dan margin jastip. Tanpa akun, data tinggal di browser.",
 };
 
 export const viewport: Viewport = {
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <Wordmark small />
             <p>
               Nota di halaman ini contoh. Pesanan dan hitungan Anda tinggal di browser, tidak dikirim ke
-              mana pun. Kurs pajak $1 = Rp&nbsp;16.200 (PMK 34/2025). Kurs yen contoh ¥1 = Rp&nbsp;108,
+              mana pun. Kurs pajak US$1 = Rp&nbsp;16.200 (PMK 34/2025). Kurs yen contoh ¥1 = Rp&nbsp;108,
               10 Des 2026.
             </p>
           </div>

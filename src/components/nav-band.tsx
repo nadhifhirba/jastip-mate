@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 const items = [
-  { href: "/calculator", name: "Bea cukai", desc: "Batas $500 per penumpang, lalu bea masuk, PPN, dan PPh dari selisihnya." },
+  { href: "/calculator", name: "Bea cukai", desc: "Batas US$500 per penumpang, lalu bea masuk, PPN, dan PPh dari selisihnya." },
   { href: "/orders", name: "Pesanan", desc: "Satu nota per pelanggan, status dari menunggu sampai diantar." },
   { href: "/margin", name: "Margin", desc: "Tentukan untung, dapatkan harga jual yang harus Anda kirim." },
   { href: "/summary", name: "Ringkasan", desc: "Rekap per pelanggan, salin ke WhatsApp sekali tekan." },

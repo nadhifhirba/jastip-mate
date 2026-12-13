@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, Plus, Trash2 } from "lucide-react";
 import { DUTY_FREE_USD, USD_TO_IDR, taxFromUSD } from "@/lib/tax";
-import { parseAmount, rp, NBSP } from "@/lib/fmt";
+import { parseAmount, rp, typeAmount, NBSP } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 
 interface Line {
@@ -130,7 +130,7 @@ export function CartReceipt() {
                       aria-invalid={showYen ? true : undefined}
                       aria-describedby={showYen ? `err-y${l.id}` : undefined}
                       onBlur={() => touch(`y${l.id}`)}
-                      onChange={(e) => patch(l.id, { yen: e.target.value })}
+                      onChange={(e) => patch(l.id, { yen: typeAmount(e.target.value) })}
                     />
                   </label>
                   <ConfirmButton
@@ -222,7 +222,7 @@ export function CartReceipt() {
                   value={ongkir}
                   aria-invalid={ongkirP.error ? true : undefined}
                   aria-describedby={ongkirP.error ? "err-ongkir" : undefined}
-                  onChange={(e) => setOngkir(e.target.value)}
+                  onChange={(e) => setOngkir(typeAmount(e.target.value))}
                 />
               </span>
             </dd>
@@ -242,7 +242,7 @@ export function CartReceipt() {
 
         <div className="cart__limit">
           <div className="cart__limit-row">
-            <span>Batas bebas bea $500 = {rp(limitIDR)}</span>
+            <span>Batas bebas bea US$500 = {rp(limitIDR)}</span>
             <span>{priceOk ? `${pct}%` : "–"}</span>
           </div>
           <div
@@ -259,8 +259,8 @@ export function CartReceipt() {
             {!priceOk
               ? "Angka di nota menunggu baris yang salah dibetulkan."
               : tax.exceeds
-              ? "Lewat $500: bea masuk 10%, PPN 11%, PPh 10% dihitung dari selisihnya."
-              : "Masih di bawah $500, tidak kena bea masuk."}
+              ? "Lewat US$500: bea masuk 10%, PPN 11%, PPh 10% dihitung dari selisihnya."
+              : "Masih di bawah US$500, tidak kena bea masuk."}
           </p>
         </div>
 
