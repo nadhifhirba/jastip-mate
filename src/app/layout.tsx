@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from "react";
 import Link from "next/link";
 import "@fontsource/m-plus-rounded-1c/800.css";
@@ -12,12 +13,15 @@ import { Wordmark } from "@/components/wordmark";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Titip' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: "Titip, hitung bea cukai dan nota jastip dari Jepang",
   description:
     "Titip menghitung harga yen jadi rupiah, bea masuk di atas US$500, pesanan pelanggan, dan margin jastip. Tanpa akun, data tinggal di browser.",
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: "device-width",
   initialScale: 1,
   themeColor: "#00756b",
@@ -27,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id">
       <body>
+        <SwRegister />
         <a href="#content" className="skip-link">
           Langsung ke isi
         </a>
