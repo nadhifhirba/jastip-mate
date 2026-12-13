@@ -5,9 +5,10 @@ import type { FormEvent } from "react";
 import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { Order } from "@/lib/store";
-import { CURRENCY_LABELS, DUTY_FREE_USD, dutyShares, foreign, orderIDR } from "@/lib/tax";
-import { parseAmount, rp, typeAmount, usd } from "@/lib/fmt";
+import { CURRENCY_LABELS, dutyShares, foreign, orderIDR } from "@/lib/tax";
+import { parseAmount, rp, typeAmount } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
+import { KoperMeter } from "@/components/koper-meter";
 
 const statusLabel: Record<Order["status"], string> = {
   pending: "Menunggu",
@@ -193,7 +194,7 @@ export default function OrdersPage() {
                   <label className="field__label" htmlFor="price">
                     Harga satuan di toko
                   </label>
-                  <input {...field("price", "price", form.price)} className="input" value={form.price} onChange={(e) => set({ price: typeAmount(e.target.value, true) })} inputMode="decimal" placeholder="9.980" />
+                  <input {...field("price", "price", form.price)} className="input" value={form.price} onChange={(e) => set({ price: typeAmount(e.target.value, true, form.price) })} inputMode="decimal" placeholder="9.980" />
                   {err("price", "price", form.price)}
                 </div>
                 <div className="field">
@@ -212,7 +213,7 @@ export default function OrdersPage() {
                   <label className="field__label" htmlFor="fee">
                     Fee jastip (rupiah)
                   </label>
-                  <input {...field("fee", "fee", form.jastipFee)} className="input" value={form.jastipFee} onChange={(e) => set({ jastipFee: typeAmount(e.target.value) })} inputMode="numeric" />
+                  <input {...field("fee", "fee", form.jastipFee)} className="input" value={form.jastipFee} onChange={(e) => set({ jastipFee: typeAmount(e.target.value, false, form.jastipFee) })} inputMode="numeric" />
                   {err("fee", "fee", form.jastipFee)}
                 </div>
               </div>
@@ -237,7 +238,7 @@ export default function OrdersPage() {
                   Cari pelanggan atau barang
                 </label>
                 <Search size={18} aria-hidden="true" className="prefixed__icon" />
-                <input id="search" className="input input--icon" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari pelanggan atau barang" autoComplete="off" />
+                <input id="search" className="input input--icon" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari pelanggan" autoComplete="off" />
               </div>
               <div>
                 <label className="sr-only" htmlFor="filter">
@@ -270,35 +271,7 @@ export default function OrdersPage() {
             </div>
           ) : (
             <>
-              <section className="koper" aria-labelledby="koper-title">
-                <div className="koper__head">
-                  <h2 className="koper__title" id="koper-title">
-                    Koper pulang
-                  </h2>
-                  <p className="koper__sum">
-                    {usd(duty.totalUSD)} dari batas {usd(DUTY_FREE_USD)}
-                  </p>
-                </div>
-                <div
-                  className="meter"
-                  role="meter"
-                  aria-valuemin={0}
-                  aria-valuemax={DUTY_FREE_USD}
-                  aria-valuenow={Math.round(duty.totalUSD)}
-                  aria-label="Nilai barang di koper terhadap batas bebas bea"
-                >
-                  <div
-                    className={duty.exceeds ? "meter__fill meter__fill--over" : "meter__fill"}
-                    style={{ width: `${Math.min(100, (duty.totalUSD / DUTY_FREE_USD) * 100)}%` }}
-                  />
-                </div>
-                <p className="koper__note">
-                  {duty.exceeds
-                    ? `Lewat ${usd(duty.totalUSD - DUTY_FREE_USD)}. Perkiraan bea masuk, PPN, dan PPh ${rp(duty.taxIDR)}, dibagi ke ${duty.shares.size} pelanggan sesuai nilai barangnya dan sudah masuk ke tiap nota.`
-                    : `Sisa ${usd(DUTY_FREE_USD - duty.totalUSD)} sebelum kena bea. Selama di bawah batas, nota tidak memuat bea cukai.`}
-                </p>
-              </section>
-              <p className="hint">Tekan tombol status di tiap baris untuk memindahkan barang ke tahap berikutnya.</p>
+              <div className="board">
               <div className="strips">
                 {Object.entries(byCustomer).map(([name, items]) => {
                   const sub = items.reduce((s, o) => s + orderIDR(o), 0);
@@ -381,6 +354,12 @@ export default function OrdersPage() {
                     </article>
                   );
                 })}
+              </div>
+              <aside className="board__side">
+                <KoperMeter duty={duty}>
+                  <p className="koper__tip">Tekan tombol status di tiap baris untuk memindahkan barang ke tahap berikutnya.</p>
+                </KoperMeter>
+              </aside>
               </div>
             </>
           )}

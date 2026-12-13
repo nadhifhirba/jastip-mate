@@ -46,6 +46,7 @@ export default function MarginPage() {
   const subtotal = quote ? quote.c + quote.t + quote.p : 0;
   const feeAmount = quote ? Math.round(subtotal * (quote.f / 100)) : 0;
   const total = subtotal + feeAmount;
+  const breakEven = quote ? Math.round((quote.c + quote.t) * (1 + quote.f / 100)) : 0;
 
   const fields = [
     { id: "cost", label: "Harga barang (rupiah)", hint: "Harga beli di toko, sudah jadi rupiah", value: cost, set: setCost, res: costP },
@@ -97,7 +98,7 @@ export default function MarginPage() {
                       className="input"
                       inputMode="numeric"
                       value={field.value}
-                      onChange={(e) => field.set(typeAmount(e.target.value))}
+                      onChange={(e) => field.set(typeAmount(e.target.value, false, field.value))}
                       onBlur={blur(field.id)}
                       aria-invalid={err ? true : undefined}
                       aria-describedby={err ? `err-${field.id}` : undefined}
@@ -184,7 +185,11 @@ export default function MarginPage() {
                     <dd>{rp(total)}</dd>
                   </div>
                 </dl>
-                <p className="hint">Selama harga jual di atas {rp(subtotal)}, untung Anda masih utuh.</p>
+                <p className="hint breakeven">
+                  {quote.p > 0
+                    ? `Titik impas ${rp(breakEven)}. Di bawah angka itu Anda rugi, jadi diskon paling banyak ${rp(total - breakEven)}.`
+                    : `Harga ini titik impas: modal kembali, untung Rp 0. Isi target keuntungan untuk harga yang ada untungnya.`}
+                </p>
               </>
             ) : (
               <div className="paper__empty">

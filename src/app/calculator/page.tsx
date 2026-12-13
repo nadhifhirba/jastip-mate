@@ -5,6 +5,15 @@ import type { FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { calculateTax, progressPercent, CURRENCY_LABELS, CURRENCY_SYMBOL as symbols, toUSD, USD_TO_IDR } from "@/lib/tax";
+
+function Both({ usdValue }: { usdValue: number }) {
+  return (
+    <span className="both">
+      <span className="num">{rp(Math.round(usdValue * USD_TO_IDR))}</span>
+      <span className="micro">{usd(usdValue)}</span>
+    </span>
+  );
+}
 import type { TaxItem } from "@/lib/store";
 import { parseAmount, rp, typeAmount, usd } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -104,7 +113,7 @@ export default function CalculatorPage() {
                     id="item-price"
                     className="input"
                     value={price}
-                    onChange={(e) => setPrice(typeAmount(e.target.value, true))}
+                    onChange={(e) => setPrice(typeAmount(e.target.value, true, price))}
                     onBlur={() => setTouched((t) => ({ ...t, price: true }))}
                     inputMode="decimal"
                     aria-invalid={showPrice ? true : undefined}
@@ -157,7 +166,7 @@ export default function CalculatorPage() {
                         {item.price.toLocaleString("id-ID")}
                       </span>
                     </span>
-                    <span className="num">{usd(toUSD(item.price, item.currency))}</span>
+                    <Both usdValue={toUSD(item.price, item.currency)} />
                     <ConfirmButton
                       className="destroy--icon"
                       label={`Hapus ${item.name}`}
@@ -199,21 +208,29 @@ export default function CalculatorPage() {
                 <dl className="rows">
                   <div className="rows__row">
                     <dt>Subtotal</dt>
-                    <dd>{usd(tax.totalUSD)}</dd>
+                    <dd>
+                      <Both usdValue={tax.totalUSD} />
+                    </dd>
                   </div>
                   {tax.exceeds && (
                     <>
                       <div className="rows__row">
                         <dt>Bea masuk 10%</dt>
-                        <dd>{usd(tax.duty)}</dd>
+                        <dd>
+                          <Both usdValue={tax.duty} />
+                        </dd>
                       </div>
                       <div className="rows__row">
                         <dt>PPN 11%</dt>
-                        <dd>{usd(tax.ppn)}</dd>
+                        <dd>
+                          <Both usdValue={tax.ppn} />
+                        </dd>
                       </div>
                       <div className="rows__row">
                         <dt>PPh {npwp ? "7,5%" : "10%"}</dt>
-                        <dd>{usd(tax.pph)}</dd>
+                        <dd>
+                          <Both usdValue={tax.pph} />
+                        </dd>
                       </div>
                     </>
                   )}

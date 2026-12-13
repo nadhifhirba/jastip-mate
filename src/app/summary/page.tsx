@@ -6,6 +6,7 @@ import { Copy, Check, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { dutyShares, foreign, orderIDR } from "@/lib/tax";
 import { rp } from "@/lib/fmt";
+import { KoperMeter } from "@/components/koper-meter";
 
 export default function SummaryPage() {
   const { orders, npwp } = useStore();
@@ -104,6 +105,7 @@ export default function SummaryPage() {
               </Link>
             </div>
           ) : (
+            <div className="board">
             <div className="strips">
               {customers.map(([name, items]) => {
                 const share = duty.shares.get(name) ?? 0;
@@ -146,6 +148,10 @@ export default function SummaryPage() {
                   </article>
                 );
               })}
+            </div>
+            <aside className="board__side">
+              <KoperMeter duty={duty} />
+            </aside>
             </div>
           )}
         </div>

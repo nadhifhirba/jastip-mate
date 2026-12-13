@@ -130,7 +130,7 @@ export function CartReceipt() {
                       aria-invalid={showYen ? true : undefined}
                       aria-describedby={showYen ? `err-y${l.id}` : undefined}
                       onBlur={() => touch(`y${l.id}`)}
-                      onChange={(e) => patch(l.id, { yen: typeAmount(e.target.value) })}
+                      onChange={(e) => patch(l.id, { yen: typeAmount(e.target.value, false, l.yen) })}
                     />
                   </label>
                   <ConfirmButton
@@ -222,7 +222,7 @@ export function CartReceipt() {
                   value={ongkir}
                   aria-invalid={ongkirP.error ? true : undefined}
                   aria-describedby={ongkirP.error ? "err-ongkir" : undefined}
-                  onChange={(e) => setOngkir(typeAmount(e.target.value))}
+                  onChange={(e) => setOngkir(typeAmount(e.target.value, false, ongkir))}
                 />
               </span>
             </dd>

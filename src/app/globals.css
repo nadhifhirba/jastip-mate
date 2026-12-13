@@ -422,6 +422,16 @@ main:focus {
   background: var(--coral);
   transform: translate(-50%, -50%);
 }
+@media (max-width: 640px) {
+  .disc {
+    padding-top: 64px;
+  }
+  .disc::before {
+    top: 0;
+    width: min(420px, 88vw);
+    transform: translate(-50%, 0);
+  }
+}
 
 .stage {
   padding-block: 48px 56px;
@@ -534,7 +544,8 @@ main:focus {
   .cart__itemrow > .cart__yen {
     grid-row: 2;
     grid-column: 2 / 4;
-    justify-self: end;
+    justify-self: start;
+    margin-left: 12px;
   }
 }
 .cart__name,
@@ -1102,6 +1113,15 @@ main:focus {
   font-weight: 700;
   white-space: nowrap;
 }
+.both {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  line-height: 1.25;
+}
+.both .micro {
+  font-size: 14px;
+}
 .rows__row--final {
   margin-top: 8px;
   padding: 12px 14px;
@@ -1178,6 +1198,41 @@ main:focus {
 }
 @media (min-width: 900px) {
   .strips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: start;
+}
+.board .strips {
+  margin-top: 0;
+}
+.board .koper {
+  margin-top: 0;
+}
+.koper__tip {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--ink);
+  font-size: 16px;
+}
+@media (min-width: 900px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  }
+  .board .strips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board__side {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media (min-width: 1200px) {
+  .board .strips:has(> :nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1279,7 +1334,7 @@ main:focus {
 .toolbar {
   display: grid;
   gap: 12px;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   margin-block: 0 16px;
 }
 @media (min-width: 640px) {
