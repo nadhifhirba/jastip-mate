@@ -505,9 +505,9 @@ main:focus {
   }
 }
 .cart__tag {
-  display: none;
+  display: inline;
   margin-right: 4px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -933,10 +933,10 @@ main:focus {
   position: relative;
   min-height: 60px;
   padding: 6px 2px 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.1;
-  color: var(--muted);
+  color: var(--ink);
   text-align: center;
   text-decoration: none;
 }
@@ -1536,4 +1536,14 @@ body {
 .offline-word {
   height: 32px;
   width: auto;
+}
+
+.cart__cols {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
 }

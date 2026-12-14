@@ -87,6 +87,10 @@ export function CartReceipt() {
           <span className="cart__stamp">Contoh</span>
         </div>
 
+        <p className="cart__cols" aria-hidden="true">
+          <span>Nama barang</span>
+          <span>Jumlah dan harga satuan</span>
+        </p>
         <ul className="cart__items">
           {parsed.map(({ line: l, qty, yen }, i) => {
             const showQty = qty.error && (touched[`q${l.id}`] || l.qty !== "");
