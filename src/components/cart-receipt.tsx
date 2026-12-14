@@ -107,6 +107,7 @@ export function CartReceipt() {
                   />
                   <label className="cart__qty">
                     <span className="sr-only">Jumlah {l.name || `barang ${i + 1}`}</span>
+                    <span className="cart__tag" aria-hidden="true">Jml</span>
                     <span aria-hidden="true">×</span>
                     <input
                       className="cart__field cart__field--qty"
@@ -120,6 +121,7 @@ export function CartReceipt() {
                   </label>
                   <label className="cart__yen">
                     <span className="sr-only">Harga satuan {l.name || `barang ${i + 1}`} dalam yen</span>
+                    <span className="cart__tag" aria-hidden="true">Harga</span>
                     <span aria-hidden="true">¥</span>
                     <input
                       id={i === 0 ? "cart-first" : `yen-${l.id}`}

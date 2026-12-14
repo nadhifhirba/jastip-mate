@@ -9,7 +9,7 @@ import "@fontsource/zen-kaku-gothic-new/700.css";
 
 import { NavBand } from "@/components/nav-band";
 import { TopLinks } from "@/components/top-links";
-import { Wordmark } from "@/components/wordmark";
+import { Mark, Wordmark } from "@/components/logo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <div className="strip-top">
           <div className="wrap strip-top__inner">
             <Link href="/" className="mark-link" aria-label="Titip, ke beranda">
-              <Wordmark small />
+              <Wordmark className="wordmark" />
             </Link>
             <TopLinks />
           </div>
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 
         <footer className="band band--ink">
           <div className="wrap foot">
-            <Wordmark small />
+            <Mark className="foot__mark" title="Titip" />
             <p>
               Nota di halaman ini contoh. Pesanan dan hitungan Anda tinggal di browser, tidak dikirim ke
               mana pun. Kurs pajak US$1 = Rp&nbsp;16.200 (PMK 34/2025). Kurs yen contoh ¥1 = Rp&nbsp;108,

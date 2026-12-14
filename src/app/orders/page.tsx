@@ -9,6 +9,7 @@ import { CURRENCY_LABELS, dutyShares, foreign, orderIDR } from "@/lib/tax";
 import { parseAmount, rp, typeAmount } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 import { KoperMeter } from "@/components/koper-meter";
+import { Mark } from "@/components/logo";
 
 const statusLabel: Record<Order["status"], string> = {
   pending: "Menunggu",
@@ -63,6 +64,9 @@ export default function OrdersPage() {
   };
   const firstError = customerError || itemError || qtyP.error || priceP.error || feeP.error;
   const valid = firstError === "";
+  const started =
+    Object.values(touched).some(Boolean) ||
+    [form.customerName, form.itemName, form.variant, form.price].some((v) => v.trim() !== "");
 
   const shown = (key: keyof typeof errors, raw: string) => errors[key] && (touched[key] || raw !== "");
   const touch = (key: string) => setTouched((t) => ({ ...t, [key]: true }));
@@ -141,7 +145,9 @@ export default function OrdersPage() {
           <p className="lede">
             {orders.length === 0
               ? "Satu nota per pelanggan. Catat pesanan, ubah statusnya saat barang bergerak."
-              : `${orders.length} pesanan dari ${new Set(orders.map((o) => o.customerName)).size} pelanggan.`}
+              : orders.every((o) => o.sample)
+                ? "Nota Rani di bawah contoh. Hilang begitu Anda mencatat pesanan pertama."
+                : `${orders.length} pesanan dari ${new Set(orders.map((o) => o.customerName)).size} pelanggan.`}
           </p>
           {orders.length > 0 && (
           <button
@@ -191,13 +197,6 @@ export default function OrdersPage() {
                   {err("quantity", "quantity", form.quantity)}
                 </div>
                 <div className="field">
-                  <label className="field__label" htmlFor="price">
-                    Harga satuan di toko
-                  </label>
-                  <input {...field("price", "price", form.price)} className="input" value={form.price} onChange={(e) => set({ price: typeAmount(e.target.value, true, form.price) })} inputMode="decimal" placeholder="9.980" />
-                  {err("price", "price", form.price)}
-                </div>
-                <div className="field">
                   <label className="field__label" htmlFor="currency">
                     Mata uang
                   </label>
@@ -208,6 +207,13 @@ export default function OrdersPage() {
                       </option>
                     ))}
                   </select>
+                </div>
+                <div className="field">
+                  <label className="field__label" htmlFor="price">
+                    Harga satuan di toko
+                  </label>
+                  <input {...field("price", "price", form.price)} className="input" value={form.price} onChange={(e) => set({ price: typeAmount(e.target.value, true, form.price) })} inputMode="decimal" placeholder="9.980" />
+                  {err("price", "price", form.price)}
                 </div>
                 <div className="field">
                   <label className="field__label" htmlFor="fee">
@@ -226,7 +232,11 @@ export default function OrdersPage() {
                 </button>
               </div>
               <p className="reason" id="save-reason">
-                {valid ? "Siap disimpan." : `Belum bisa disimpan. ${firstError}`}
+                {valid
+                  ? "Siap disimpan."
+                  : started
+                    ? `Belum bisa disimpan. ${firstError}`
+                    : "Isi pelanggan, barang, dan harga satuan."}
               </p>
             </form>
           )}
@@ -257,6 +267,7 @@ export default function OrdersPage() {
           {orders.length === 0 ? (
             showForm ? null : (
               <div className="strips__empty">
+                <Mark className="empty-mark" />
                 <p className="paper__empty-title">Belum ada pesanan.</p>
                 <p>Catat barang pertama yang dititipkan lewat chat. Tiap pelanggan dapat satu nota berisi harga, status, dan fee.</p>
                 <button type="button" className="btn" onClick={() => setShowForm(true)}>
@@ -266,6 +277,7 @@ export default function OrdersPage() {
             )
           ) : filtered.length === 0 ? (
             <div className="strips__empty">
+              <Mark className="empty-mark" />
               <p className="paper__empty-title">Tidak ada yang cocok.</p>
               <p>Coba kata lain, atau ubah filter status.</p>
             </div>
@@ -288,6 +300,7 @@ export default function OrdersPage() {
                     >
                       <header className="strip__head">
                         <h2 className="strip__name">{name}</h2>
+                        {items.some((o) => o.sample) ? <span className="sample-tag">Contoh</span> : null}
                         <span className="micro">{items.length} barang</span>
                       </header>
                       <ul className="strip__lines">

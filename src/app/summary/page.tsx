@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { dutyShares, foreign, orderIDR } from "@/lib/tax";
 import { rp } from "@/lib/fmt";
 import { KoperMeter } from "@/components/koper-meter";
+import { Mark } from "@/components/logo";
 
 export default function SummaryPage() {
   const { orders, npwp } = useStore();
@@ -71,7 +72,9 @@ export default function SummaryPage() {
           <p className="lede">
             {customers.length === 0
               ? "Rekap pesanan per pelanggan akan muncul di sini."
-              : `${customers.length} pelanggan, siap dikirim satu per satu.`}
+              : orders.every((o) => o.sample)
+                ? "Contoh rekap dari nota Rani. Seperti inilah teks yang tersalin ke WhatsApp."
+                : `${customers.length} pelanggan, siap dikirim satu per satu.`}
           </p>
           {customers.length > 0 && (
             <button type="button" className="btn" onClick={handleCopy}>
@@ -97,6 +100,7 @@ export default function SummaryPage() {
 
           {customers.length === 0 ? (
             <div className="strips__empty">
+              <Mark className="empty-mark" />
               <p className="paper__empty-title">Belum ada yang bisa direkap.</p>
               <p>Rekap per pelanggan muncul begitu ada pesanan pertama.</p>
               <Link href="/orders?baru=1" className="btn">
@@ -115,6 +119,7 @@ export default function SummaryPage() {
                   <article key={name} className="strip">
                     <header className="strip__head">
                       <h2 className="strip__name">{name}</h2>
+                      {items.some((o) => o.sample) ? <span className="sample-tag">Contoh</span> : null}
                       <span className="micro">{items.length} barang</span>
                     </header>
                     <ul className="strip__lines">

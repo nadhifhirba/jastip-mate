@@ -1,5 +1,5 @@
 // Bump VERSION whenever icons or the offline page change; they are cached until it moves.
-const VERSION = 'jastip-mate-v2';
+const VERSION = 'jastip-mate-v3';
 const SHELL = ['/', '/offline'];
 
 self.addEventListener('install', (event) => {

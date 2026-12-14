@@ -17,6 +17,7 @@ function Both({ usdValue }: { usdValue: number }) {
 import type { TaxItem } from "@/lib/store";
 import { parseAmount, rp, typeAmount, usd } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
+import { Mark } from "@/components/logo";
 
 const currencies = Object.keys(CURRENCY_LABELS) as TaxItem["currency"][];
 
@@ -36,6 +37,7 @@ export default function CalculatorPage() {
   const showPrice = priceP.error && (touched.price || price !== "");
   const firstError = nameError || priceP.error;
   const ready = firstError === "";
+  const started = touched.name || touched.price || name.trim() !== "" || price.trim() !== "";
 
   const handleAdd = (event: FormEvent) => {
     event.preventDefault();
@@ -139,7 +141,11 @@ export default function CalculatorPage() {
                 Tambah ke nota
               </button>
               <p className="reason" id="add-reason">
-                {ready ? "Siap ditambahkan." : `Belum bisa ditambahkan. ${firstError}`}
+                {ready
+                  ? "Siap ditambahkan."
+                  : started
+                    ? `Belum bisa ditambahkan. ${firstError}`
+                    : "Isi nama barang dan harga di struk."}
               </p>
             </div>
           </form>
@@ -152,6 +158,7 @@ export default function CalculatorPage() {
 
             {taxItems.length === 0 ? (
               <div className="paper__empty">
+                <Mark className="empty-mark" />
                 <p className="paper__empty-title">Nota masih kosong.</p>
                 <p>Barang yang Anda tambah dari formulir muncul di sini, lengkap dengan bea dan pajaknya. Harganya boleh yen, won, atau dolar.</p>
               </div>

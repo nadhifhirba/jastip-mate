@@ -5,6 +5,7 @@ import Link from "next/link";
 import { parseAmount, rp, typeAmount } from "@/lib/fmt";
 import { useStore } from "@/lib/store";
 import { calculateTax } from "@/lib/tax";
+import { Mark } from "@/components/logo";
 
 export default function MarginPage() {
   const [cost, setCost] = useState("");
@@ -45,7 +46,9 @@ export default function MarginPage() {
 
   const subtotal = quote ? quote.c + quote.t + quote.p : 0;
   const feeAmount = quote ? Math.round(subtotal * (quote.f / 100)) : 0;
-  const total = subtotal + feeAmount;
+  const exact = subtotal + feeAmount;
+  const total = Math.ceil(exact / 1000) * 1000;
+  const rounding = total - exact;
   const breakEven = quote ? Math.round((quote.c + quote.t) * (1 + quote.f / 100)) : 0;
 
   const fields = [
@@ -180,6 +183,12 @@ export default function MarginPage() {
                       <dd>{rp(feeAmount)}</dd>
                     </div>
                   )}
+                  {rounding > 0 && (
+                    <div className="rows__row">
+                      <dt>Pembulatan ke Rp 1.000</dt>
+                      <dd>{rp(rounding)}</dd>
+                    </div>
+                  )}
                   <div className="rows__row rows__row--final">
                     <dt>Harga jual</dt>
                     <dd>{rp(total)}</dd>
@@ -193,6 +202,7 @@ export default function MarginPage() {
               </>
             ) : (
               <div className="paper__empty">
+                <Mark className="empty-mark" />
                 <p className="paper__empty-title">{shownError ? "Ada angka yang perlu dibetulkan." : "Belum ada harga."}</p>
                 <p>
                   {shownError
