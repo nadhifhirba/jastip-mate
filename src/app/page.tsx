@@ -24,11 +24,10 @@ export default function Home() {
               </Link>
             </div>
             <picture className="hero__art">
-              <source media="(max-width: 1023px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
               <img
                 src="/hero-1600.webp"
                 srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-                sizes="(min-width: 1024px) 40vw, 1px"
+                sizes="(min-width: 1024px) 680px, 100vw"
                 width={1600}
                 height={900}
                 alt="Koper terbuka penuh baju bertanda harga, di sebelahnya kalkulator dan timbangan."
@@ -38,7 +37,7 @@ export default function Home() {
               />
             </picture>
           </div>
-          <div className="hero__nota disc">
+          <div className="hero__nota">
             <CartReceipt />
           </div>
         </div>

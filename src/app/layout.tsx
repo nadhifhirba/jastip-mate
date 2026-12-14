@@ -8,14 +8,14 @@ import "@fontsource/zen-kaku-gothic-new/500.css";
 import "@fontsource/zen-kaku-gothic-new/700.css";
 
 import { NavBand } from "@/components/nav-band";
-import { TopLinks } from "@/components/top-links";
+import { TabBar, TopLinks } from "@/components/top-links";
 import { Mark, Wordmark } from "@/components/logo";
 import "./globals.css";
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Titip', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
-  title: "Titip, hitung bea cukai dan nota jastip dari Jepang",
+  title: { default: "Titip, hitung bea cukai dan nota jastip dari Jepang", template: "%s · Titip" },
   description:
     "Titip menghitung harga yen jadi rupiah, bea masuk di atas US$500, pesanan pelanggan, dan margin jastip. Tanpa akun, data tinggal di browser.",
 };
@@ -50,6 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </main>
 
         <NavBand />
+        <TabBar />
 
         <footer className="band band--ink">
           <div className="wrap foot">

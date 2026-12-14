@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { Mark, Wordmark } from '@/components/logo';
 
-export const metadata: Metadata = { title: 'Sedang offline · Titip' };
+export const metadata: Metadata = { title: 'Sedang offline' };
 
 export default function OfflinePage() {
   return (

@@ -38,6 +38,7 @@ export default function CalculatorPage() {
   const firstError = nameError || priceP.error;
   const ready = firstError === "";
   const started = touched.name || touched.price || name.trim() !== "" || price.trim() !== "";
+  const unshown = [showName ? "" : nameError, showPrice ? "" : priceP.error].filter(Boolean);
 
   const handleAdd = (event: FormEvent) => {
     event.preventDefault();
@@ -144,7 +145,7 @@ export default function CalculatorPage() {
                 {ready
                   ? "Siap ditambahkan."
                   : started
-                    ? `Belum bisa ditambahkan. ${firstError}`
+                    ? `Belum bisa ditambahkan. ${unshown[0] ?? "Perbaiki isian yang ditandai di atas."}`
                     : "Isi nama barang dan harga di struk."}
               </p>
             </div>

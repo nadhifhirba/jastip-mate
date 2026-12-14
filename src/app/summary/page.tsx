@@ -48,7 +48,9 @@ export default function SummaryPage() {
         total += share;
         text += `  Bagian bea cukai: ${rp(share)}\n`;
       }
-      text += `  Total: ${rp(total)}\n\n`;
+      const rounded = Math.ceil(total / 1000) * 1000;
+      if (rounded > total) text += `  Pembulatan ke Rp 1.000: ${rp(rounded - total)}\n`;
+      text += `  Total: ${rp(rounded)}\n\n`;
     }
     return text;
   };
@@ -114,7 +116,8 @@ export default function SummaryPage() {
               {customers.map(([name, items]) => {
                 const share = duty.shares.get(name) ?? 0;
                 const fees = items.reduce((s, i) => s + i.jastipFee, 0);
-                const total = items.reduce((s, i) => s + orderIDR(i), share + fees);
+                const exact = items.reduce((s, i) => s + orderIDR(i), share + fees);
+                const total = Math.ceil(exact / 1000) * 1000;
                 return (
                   <article key={name} className="strip">
                     <header className="strip__head">
@@ -142,6 +145,12 @@ export default function SummaryPage() {
                         <li className="strip__line strip__line--plain">
                           <span className="strip__what">Bagian bea cukai</span>
                           <span className="num">{rp(share)}</span>
+                        </li>
+                      )}
+                      {total > exact && (
+                        <li className="strip__line strip__line--plain">
+                          <span className="strip__what">Pembulatan ke Rp 1.000</span>
+                          <span className="num">{rp(total - exact)}</span>
                         </li>
                       )}
                     </ul>
