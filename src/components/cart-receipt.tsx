@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Plus, Trash2 } from "lucide-react";
-import { DUTY_FREE_USD, USD_TO_IDR, taxFromUSD } from "@/lib/tax";
+import { DUTY_FREE_USD, USD_TO_IDR, roundNota, taxFromUSD } from "@/lib/tax";
 import { parseAmount, rp, typeAmount, NBSP } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 
@@ -25,7 +25,7 @@ export function focusCart() {
 export function CartReceipt() {
   const [lines, setLines] = useState<Line[]>(START);
   const [kurs, setKurs] = useState("108");
-  const [ongkir, setOngkir] = useState("35.000");
+  const [fee, setFee] = useState("60.000");
   const [nextId, setNextId] = useState(3);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
@@ -40,13 +40,13 @@ export function CartReceipt() {
     yen: parseAmount(l.yen, { label: "harga yen", integer: true, positive: true, max: 99999999 }),
   }));
   const kursP = parseAmount(kurs, { label: "kurs", positive: true, max: 1000 });
-  const ongkirP = parseAmount(ongkir, { label: "ongkir", integer: true, optional: true, max: 99999999 });
+  const feeP = parseAmount(fee, { label: "fee jastip", integer: true, optional: true, max: 99999999 });
 
   const rowError = parsed.reduce(
     (found, p, i) => found || (p.qty.error || p.yen.error ? `Baris ${i + 1}: ${p.qty.error || p.yen.error}` : ""),
     "",
   );
-  const firstError = lines.length === 0 ? "Tambah satu barang dulu." : rowError || kursP.error || ongkirP.error;
+  const firstError = lines.length === 0 ? "Tambah satu barang dulu." : rowError || kursP.error || feeP.error;
   const valid = firstError === "";
   const rowsOk = lines.length > 0 && rowError === "";
   const priceOk = rowsOk && kursP.error === "";
@@ -57,8 +57,8 @@ export function CartReceipt() {
   const usd = goods / USD_TO_IDR;
   const tax = taxFromUSD(usd, false);
   const duty = Math.round((tax.duty + tax.ppn + tax.pph) * USD_TO_IDR);
-  const exact = goods + ongkirP.value + (tax.exceeds ? tax.taxIDR : 0);
-  const total = Math.ceil(exact / 1000) * 1000;
+  const exact = goods + feeP.value + (tax.exceeds ? tax.taxIDR : 0);
+  const total = roundNota(exact);
   const limitIDR = DUTY_FREE_USD * USD_TO_IDR;
   const pct = priceOk ? Math.min(100, Math.round((goods / limitIDR) * 100)) : 0;
 
@@ -66,7 +66,7 @@ export function CartReceipt() {
     const rows = parsed
       .map((p) => `- ${p.line.name || "Barang"} x${p.qty.value}, ¥${p.yen.value.toLocaleString("id-ID")}`)
       .join("\n");
-    const text = `Nota titipan, 10 Des 2026\n${rows}\nKurs ¥1 = Rp${NBSP}${kursP.value}\nOngkir ${rp(ongkirP.value)}\nPajak impor ${rp(tax.exceeds ? duty : 0)}\nTotal ${rp(total)}`;
+    const text = `Nota titipan, 10 Des 2026\n${rows}\nKurs ¥1 = Rp${NBSP}${kursP.value}\nFee jastip ${rp(feeP.value)}\nPajak impor ${rp(tax.exceeds ? duty : 0)}\nTotal ${rp(total)}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -212,27 +212,27 @@ export function CartReceipt() {
           </div>
           <div className="cart__row">
             <dt>
-              <label htmlFor="ongkir">Ongkir</label>
+              <label htmlFor="fee">Fee jastip</label>
             </dt>
             <dd>
               <span className="cart__yen">
                 <span aria-hidden="true">Rp</span>
                 <input
-                  id="ongkir"
+                  id="fee"
                   className="cart__field cart__field--wide"
                   inputMode="numeric"
-                  value={ongkir}
-                  aria-invalid={ongkirP.error ? true : undefined}
-                  aria-describedby={ongkirP.error ? "err-ongkir" : undefined}
-                  onChange={(e) => setOngkir(typeAmount(e.target.value, false, ongkir))}
+                  value={fee}
+                  aria-invalid={feeP.error ? true : undefined}
+                  aria-describedby={feeP.error ? "err-fee" : undefined}
+                  onChange={(e) => setFee(typeAmount(e.target.value, false, fee))}
                 />
               </span>
             </dd>
           </div>
-          {ongkirP.error && (
+          {feeP.error && (
             <div>
-              <dd className="field-err" id="err-ongkir">
-                {ongkirP.error}
+              <dd className="field-err" id="err-fee">
+                {feeP.error}
               </dd>
             </div>
           )}
@@ -240,6 +240,12 @@ export function CartReceipt() {
             <dt>Pajak impor</dt>
             <dd>{priceOk ? rp(tax.exceeds ? duty : 0) : dash}</dd>
           </div>
+          {valid && total > exact && (
+            <div className="cart__row">
+              <dt>Pembulatan ke Rp{NBSP}1.000</dt>
+              <dd>{rp(total - exact)}</dd>
+            </div>
+          )}
         </dl>
 
         <div className="cart__limit">
@@ -257,6 +263,11 @@ export function CartReceipt() {
           >
             <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />
           </div>
+          {priceOk && tax.exceeds ? (
+            <span className="cart__duty" aria-hidden="true">
+              Kena bea
+            </span>
+          ) : null}
           <p className="cart__status" role="status">
             {!priceOk
               ? "Angka di nota menunggu baris yang salah dibetulkan."

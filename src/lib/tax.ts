@@ -99,3 +99,5 @@ export function dutyShares(orders: Order[], hasNpwp: boolean) {
   }
   return { totalUSD: total, taxIDR: tax.taxIDR, exceeds: tax.exceeds, shares };
 }
+
+export const roundNota = (exact: number) => Math.ceil(exact / 1000) * 1000;

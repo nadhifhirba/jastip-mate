@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { ChevronRight, Plus, Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { Order } from "@/lib/store";
-import { CURRENCY_LABELS, dutyShares, foreign, orderIDR } from "@/lib/tax";
+import { CURRENCY_LABELS, dutyShares, foreign, orderIDR, roundNota } from "@/lib/tax";
 import { parseAmount, rp, typeAmount } from "@/lib/fmt";
 import { ConfirmButton } from "@/components/confirm-button";
 import { KoperMeter } from "@/components/koper-meter";
@@ -289,6 +289,8 @@ export default function OrdersPage() {
                   const sub = items.reduce((s, o) => s + orderIDR(o), 0);
                   const fees = items.reduce((s, o) => s + o.jastipFee, 0);
                   const share = duty.shares.get(name) ?? 0;
+                  const exact = sub + fees + share;
+                  const total = roundNota(exact);
                   return (
                     <article
                       key={name}
@@ -359,9 +361,15 @@ export default function OrdersPage() {
                             <dd>{rp(share)}</dd>
                           </div>
                         )}
+                        {total > exact && (
+                          <div className="rows__row">
+                            <dt>Pembulatan ke Rp 1.000</dt>
+                            <dd>{rp(total - exact)}</dd>
+                          </div>
+                        )}
                         <div className="rows__row rows__row--final">
                           <dt>Total</dt>
-                          <dd>{rp(sub + fees + share)}</dd>
+                          <dd>{rp(total)}</dd>
                         </div>
                       </dl>
                     </article>

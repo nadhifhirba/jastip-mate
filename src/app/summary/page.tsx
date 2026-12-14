@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Copy, Check, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { dutyShares, foreign, orderIDR } from "@/lib/tax";
+import { dutyShares, foreign, orderIDR, roundNota } from "@/lib/tax";
 import { rp } from "@/lib/fmt";
 import { KoperMeter } from "@/components/koper-meter";
 import { Mark } from "@/components/logo";
@@ -48,7 +48,7 @@ export default function SummaryPage() {
         total += share;
         text += `  Bagian bea cukai: ${rp(share)}\n`;
       }
-      const rounded = Math.ceil(total / 1000) * 1000;
+      const rounded = roundNota(total);
       if (rounded > total) text += `  Pembulatan ke Rp 1.000: ${rp(rounded - total)}\n`;
       text += `  Total: ${rp(rounded)}\n\n`;
     }
@@ -117,7 +117,7 @@ export default function SummaryPage() {
                 const share = duty.shares.get(name) ?? 0;
                 const fees = items.reduce((s, i) => s + i.jastipFee, 0);
                 const exact = items.reduce((s, i) => s + orderIDR(i), share + fees);
-                const total = Math.ceil(exact / 1000) * 1000;
+                const total = roundNota(exact);
                 return (
                   <article key={name} className="strip">
                     <header className="strip__head">

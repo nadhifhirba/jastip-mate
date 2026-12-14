@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { CartReceipt } from "@/components/cart-receipt";
 import { StartLink } from "@/components/start-link";
+
+export const metadata: Metadata = { title: { absolute: "Beranda · Titip" } };
 
 export default function Home() {
   return (
