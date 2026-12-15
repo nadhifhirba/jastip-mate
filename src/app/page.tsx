@@ -28,11 +28,11 @@ export default function Home() {
             </div>
             <picture className="hero__art">
               <img
-                src="/hero-1600.webp"
-                srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-                sizes="(min-width: 1024px) 680px, 100vw"
-                width={1600}
-                height={900}
+                src="/hero-cut-918.webp"
+                srcSet="/hero-cut-460.webp 460w, /hero-cut-918.webp 918w"
+                sizes="300px"
+                width={918}
+                height={782}
                 alt="Koper terbuka penuh baju bertanda harga, di sebelahnya kalkulator dan timbangan."
                 loading="eager"
                 fetchPriority="high"
