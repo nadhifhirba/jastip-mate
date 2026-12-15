@@ -146,6 +146,7 @@ a {
 .mark-link {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   min-height: 44px;
   text-decoration: none;
 }
@@ -154,6 +155,12 @@ a {
   display: block;
   height: 29px;
   width: auto;
+}
+.head__mark {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 .foot__mark {
   flex: none;
@@ -361,8 +368,16 @@ main:focus {
 @media (min-width: 1024px) {
   .hero__grid {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-    gap: 56px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "art nota" "copy nota";
+    gap: 48px 56px;
     align-items: start;
+  }
+  .hero__copy {
+    grid-area: copy;
+  }
+  .hero__nota {
+    grid-area: nota;
   }
   .hero__copy {
     padding-top: 0;
@@ -557,12 +572,21 @@ main:focus {
   font-weight: 700;
 }
 .cart__field {
+  height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--field);
+  border-radius: 4px;
+  background: var(--paper);
   text-align: right;
   font-weight: 700;
   width: 5.4em;
 }
+.cart__field:hover,
+.cart__field:focus {
+  border-color: var(--teal);
+}
 .cart__field--qty {
-  width: 2.6em;
+  width: 3.2em;
 }
 .cart__field--wide {
   width: 6.6em;
@@ -1480,9 +1504,8 @@ body {
 }
 @media (min-width: 1024px) {
   .hero__art {
-    order: -1;
-    width: 300px;
-    margin: 0 0 -8px;
+    grid-area: art;
+    width: 260px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1528,4 +1551,53 @@ body {
   font-size: 14px;
   font-weight: 700;
   color: var(--muted);
+}
+
+.destroy--icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.destroy--icon.destroy--armed {
+  width: auto;
+  padding: 0 10px;
+}
+
+.cart__glance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 8px 20px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-top: 4px solid var(--ink);
+  background: var(--coral-tint);
+}
+.cart__glance dt {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.cart__glance dd {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cart__glance dd.is-duty {
+  color: var(--red-ink);
+}
+.cart__glance-total dd {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(28px, 6vw, 36px);
+  line-height: 1.1;
+}
+@media (max-width: 520px) {
+  .cart__glance {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .cart__glance-total {
+    grid-column: 1 / -1;
+  }
 }

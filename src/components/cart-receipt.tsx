@@ -87,6 +87,21 @@ export function CartReceipt() {
           <span className="cart__stamp">Contoh</span>
         </div>
 
+        <dl className="cart__glance">
+          <div className="cart__glance-total">
+            <dt>Total</dt>
+            <dd>{valid ? rp(total) : dash}</dd>
+          </div>
+          <div>
+            <dt>Pajak impor</dt>
+            <dd className={priceOk && tax.exceeds ? "is-duty" : undefined}>{priceOk ? rp(tax.exceeds ? duty : 0) : dash}</dd>
+          </div>
+          <div>
+            <dt>Batas US$500</dt>
+            <dd>{priceOk ? `${pct}% terpakai` : "–"}</dd>
+          </div>
+        </dl>
+
         <p className="cart__cols" aria-hidden="true">
           <span>Nama barang</span>
           <span>Jumlah dan harga satuan</span>

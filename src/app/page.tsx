@@ -26,23 +26,23 @@ export default function Home() {
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
-            <picture className="hero__art">
-              <img
-                src="/hero-cut-918.webp"
-                srcSet="/hero-cut-460.webp 460w, /hero-cut-918.webp 918w"
-                sizes="300px"
-                width={918}
-                height={782}
-                alt="Koper terbuka penuh baju bertanda harga, di sebelahnya kalkulator dan timbangan."
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-              />
-            </picture>
           </div>
           <div className="hero__nota">
             <CartReceipt />
           </div>
+          <picture className="hero__art">
+            <img
+              src="/hero-cut-918.webp"
+              srcSet="/hero-cut-460.webp 460w, /hero-cut-918.webp 918w"
+              sizes="300px"
+              width={918}
+              height={782}
+              alt="Koper terbuka penuh baju bertanda harga, di sebelahnya kalkulator dan timbangan."
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
         </div>
       </section>
 
