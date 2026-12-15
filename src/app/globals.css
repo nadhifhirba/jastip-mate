@@ -1439,7 +1439,13 @@ body {
     padding: 18px;
   }
   .cart__paper {
-    padding: 24px 16px;
+    padding: 16px 16px 24px;
+  }
+  .hero {
+    padding-top: 16px;
+  }
+  .hero__grid {
+    gap: 24px;
   }
 }
 
