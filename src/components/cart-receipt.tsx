@@ -60,7 +60,10 @@ export function CartReceipt() {
   const exact = goods + feeP.value + (tax.exceeds ? tax.taxIDR : 0);
   const total = roundNota(exact);
   const limitIDR = DUTY_FREE_USD * USD_TO_IDR;
-  const pct = priceOk ? Math.min(100, Math.round((goods / limitIDR) * 100)) : 0;
+  const used = priceOk ? Math.round((goods / limitIDR) * 100) : 0;
+  const pct = Math.min(100, used);
+  const over = priceOk && goods > limitIDR;
+  const usedText = over ? `${used}%, lewat ${rp(goods - limitIDR)}` : `${used}% terpakai`;
 
   const copyNota = async () => {
     const rows = parsed
@@ -98,7 +101,7 @@ export function CartReceipt() {
           </div>
           <div>
             <dt>Batas US$500</dt>
-            <dd>{priceOk ? `${pct}% terpakai` : "–"}</dd>
+            <dd className={over ? "is-duty" : undefined}>{priceOk ? usedText : "–"}</dd>
           </div>
         </dl>
 
@@ -270,7 +273,7 @@ export function CartReceipt() {
         <div className="cart__limit">
           <div className="cart__limit-row">
             <span>Batas bebas bea US$500 = {rp(limitIDR)}</span>
-            <span>{priceOk ? `${pct}%` : "–"}</span>
+            <span className={over ? "is-over" : undefined}>{priceOk ? (over ? usedText : `${used}%`) : "–"}</span>
           </div>
           <div
             className="meter"
@@ -278,6 +281,7 @@ export function CartReceipt() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={pct}
+            aria-valuetext={priceOk ? usedText : undefined}
             aria-label="Pemakaian batas bebas bea"
           >
             <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />

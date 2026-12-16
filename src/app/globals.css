@@ -1607,3 +1607,29 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+.cart__stamp,
+.sample-tag {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.01em;
+  color: var(--coral);
+  transform: rotate(-3deg);
+}
+.cart__limit-row .is-over {
+  color: var(--red-ink);
+  font-weight: 700;
+}
+@media (min-width: 1024px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hero__title {
+    max-width: none;
+    font-size: clamp(44px, 3.7vw, 54px);
+  }
+  .hero__art {
+    width: 340px;
+  }
+}
