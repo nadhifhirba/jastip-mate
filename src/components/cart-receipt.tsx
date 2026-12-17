@@ -56,8 +56,8 @@ export function CartReceipt() {
   const goods = Math.round(yenTotal * kursP.value);
   const usd = goods / USD_TO_IDR;
   const tax = taxFromUSD(usd, false);
-  const duty = Math.round((tax.duty + tax.ppn + tax.pph) * USD_TO_IDR);
-  const exact = goods + feeP.value + (tax.exceeds ? tax.taxIDR : 0);
+  const duty = tax.exceeds ? tax.taxIDR : 0;
+  const exact = goods + feeP.value + duty;
   const total = roundNota(exact);
   const limitIDR = DUTY_FREE_USD * USD_TO_IDR;
   const used = priceOk ? Math.round((goods / limitIDR) * 100) : 0;
@@ -90,7 +90,9 @@ export function CartReceipt() {
           <span className="cart__stamp">Contoh</span>
         </div>
 
-        <dl className="cart__glance">
+        <dl
+          className={`cart__glance${over ? " is-over" : ""}${valid && total >= 10_000_000 ? " is-long" : ""}`}
+        >
           <div className="cart__glance-total">
             <dt>Total</dt>
             <dd>{valid ? rp(total) : dash}</dd>
@@ -300,7 +302,7 @@ export function CartReceipt() {
           </p>
         </div>
 
-        <p className="cart__total">
+        <p className={over ? "cart__total is-over" : "cart__total"}>
           <span className="cart__total-label">Total, dibulatkan ke atas</span>
           <span className="cart__total-fig">{valid ? rp(total) : dash}</span>
         </p>
