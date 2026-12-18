@@ -397,8 +397,11 @@ main:focus {
   justify-content: center;
 }
 @media (min-width: 1024px) {
+  .hero {
+    padding-top: 8px;
+  }
   .hero__nota {
-    padding-block: 40px;
+    padding-block: 0 40px;
   }
 }
 
