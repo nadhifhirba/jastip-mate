@@ -14,7 +14,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Titip', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
   title: { default: "Titip, hitung bea cukai dan nota jastip dari Jepang", template: "%s · Titip" },
   description:
     "Titip menghitung harga yen jadi rupiah, bea masuk di atas US$500, pesanan pelanggan, dan margin jastip. Tanpa akun, data tinggal di browser.",
