@@ -445,7 +445,7 @@ main:focus {
 .cart__paper {
   padding: 28px 24px 28px;
   background:
-    repeating-linear-gradient(180deg, transparent 0 31px, var(--teal-wash) 31px 32px),
+    repeating-linear-gradient(180deg, transparent 0 31px, var(--teal-wash) 31px 32px) content-box,
     var(--paper);
   clip-path: polygon(
     0 12px, 3% 0, 6% 12px, 9% 0, 12% 12px, 15% 0, 18% 12px, 21% 0, 24% 12px, 27% 0, 30% 12px, 33% 0, 36% 12px, 39% 0, 42% 12px,
@@ -526,7 +526,7 @@ main:focus {
 .cart__tag {
   display: inline;
   margin-right: 4px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -1609,7 +1609,8 @@ body {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.cart__glance dd.is-duty {
+.cart__glance dd.is-duty,
+.cart__glance dd .is-duty {
   color: var(--red-ink);
 }
 .cart__glance-total dd {
@@ -1652,4 +1653,19 @@ body {
   .hero__art {
     width: 340px;
   }
+}
+
+.cart__glance-limit .meter {
+  display: block;
+  width: 100%;
+  min-width: 120px;
+  height: 8px;
+  margin-top: 6px;
+}
+.kurs-note {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
 }

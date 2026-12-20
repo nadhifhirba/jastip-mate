@@ -101,9 +101,22 @@ export function CartReceipt() {
             <dt>Pajak impor</dt>
             <dd className={priceOk && tax.exceeds ? "is-duty" : undefined}>{priceOk ? rp(tax.exceeds ? duty : 0) : dash}</dd>
           </div>
-          <div>
+          <div className="cart__glance-limit">
             <dt>Batas US$500</dt>
-            <dd className={over ? "is-duty" : undefined}>{priceOk ? usedText : "–"}</dd>
+            <dd>
+              <span className={over ? "is-duty" : undefined}>{priceOk ? usedText : "–"}</span>
+              <div
+                className="meter"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+                aria-valuetext={priceOk ? usedText : undefined}
+                aria-label="Pemakaian batas bebas bea"
+              >
+                <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />
+              </div>
+            </dd>
           </div>
         </dl>
 
@@ -207,6 +220,9 @@ export function CartReceipt() {
           <div className="cart__row">
             <dt>
               <label htmlFor="kurs">Kurs ¥1 =</label>
+              <span className="kurs-note" id="kurs-note">
+                kurs contoh, 10 Des
+              </span>
             </dt>
             <dd>
               <span className="cart__yen">
@@ -217,7 +233,7 @@ export function CartReceipt() {
                   inputMode="decimal"
                   value={kurs}
                   aria-invalid={kursP.error ? true : undefined}
-                  aria-describedby={kursP.error ? "err-kurs" : undefined}
+                  aria-describedby={kursP.error ? "kurs-note err-kurs" : "kurs-note"}
                   onChange={(e) => setKurs(e.target.value)}
                 />
               </span>
@@ -275,18 +291,6 @@ export function CartReceipt() {
         <div className="cart__limit">
           <div className="cart__limit-row">
             <span>Batas bebas bea US$500 = {rp(limitIDR)}</span>
-            <span className={over ? "is-over" : undefined}>{priceOk ? (over ? usedText : `${used}%`) : "–"}</span>
-          </div>
-          <div
-            className="meter"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={pct}
-            aria-valuetext={priceOk ? usedText : undefined}
-            aria-label="Pemakaian batas bebas bea"
-          >
-            <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />
           </div>
           {priceOk && tax.exceeds ? (
             <span className="cart__duty" aria-hidden="true">
