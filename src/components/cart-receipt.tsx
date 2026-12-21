@@ -119,6 +119,20 @@ export function CartReceipt() {
             </dd>
           </div>
         </dl>
+        <div className={`cart__glance-note${over ? " is-over" : ""}`}>
+          <p className="cart__status" role="status">
+            {!priceOk
+              ? "Angka di nota menunggu baris yang salah dibetulkan."
+              : tax.exceeds
+              ? "Lewat US$500: bea masuk 10%, PPN 11%, PPh 10% dihitung dari selisihnya."
+              : "Masih di bawah US$500, tidak kena bea masuk."}
+          </p>
+          {priceOk && tax.exceeds ? (
+            <span className="cart__duty" aria-hidden="true">
+              Kena bea
+            </span>
+          ) : null}
+        </div>
 
         <p className="cart__cols" aria-hidden="true">
           <span>Nama barang</span>
@@ -276,10 +290,6 @@ export function CartReceipt() {
               </dd>
             </div>
           )}
-          <div className={priceOk && tax.exceeds ? "cart__row cart__row--duty" : "cart__row"}>
-            <dt>Pajak impor</dt>
-            <dd>{priceOk ? rp(tax.exceeds ? duty : 0) : dash}</dd>
-          </div>
           {valid && total > exact && (
             <div className="cart__row">
               <dt>Pembulatan ke Rp{NBSP}1.000</dt>
@@ -287,24 +297,6 @@ export function CartReceipt() {
             </div>
           )}
         </dl>
-
-        <div className="cart__limit">
-          <div className="cart__limit-row">
-            <span>Batas bebas bea US$500 = {rp(limitIDR)}</span>
-          </div>
-          {priceOk && tax.exceeds ? (
-            <span className="cart__duty" aria-hidden="true">
-              Kena bea
-            </span>
-          ) : null}
-          <p className="cart__status" role="status">
-            {!priceOk
-              ? "Angka di nota menunggu baris yang salah dibetulkan."
-              : tax.exceeds
-              ? "Lewat US$500: bea masuk 10%, PPN 11%, PPh 10% dihitung dari selisihnya."
-              : "Masih di bawah US$500, tidak kena bea masuk."}
-          </p>
-        </div>
 
         <p className={over ? "cart__total is-over" : "cart__total"}>
           <span className="cart__total-label">Total, dibulatkan ke atas</span>

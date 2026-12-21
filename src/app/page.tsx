@@ -50,8 +50,8 @@ export default function Home() {
         <div className="wrap">
           <dl className="facts">
             <div>
-              <dt>Batas bebas bea</dt>
-              <dd>US$500 = Rp&nbsp;8.100.000</dd>
+              <dt>Kurs pajak</dt>
+              <dd>US$1 = Rp&nbsp;16.200</dd>
             </div>
             <div>
               <dt>Di atas batas</dt>

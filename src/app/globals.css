@@ -465,6 +465,7 @@ main:focus {
   gap: 12px;
   padding: 8px 0 14px;
   border-bottom: 2px dashed var(--line);
+  background: var(--paper);
 }
 .cart__store {
   font-family: var(--font-display);
@@ -661,8 +662,21 @@ main:focus {
   font-weight: 700;
   margin-bottom: 8px;
 }
-.cart__status {
+.cart__limit .cart__status {
   margin-top: 8px;
+}
+.cart__glance-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 0 14px 12px;
+  background: var(--cream);
+}
+.cart__glance-note.is-over {
+  background: var(--coral-tint);
+}
+.cart__status {
   font-size: 16px;
   color: var(--muted);
 }
@@ -679,7 +693,7 @@ main:focus {
 }
 .cart__duty {
   display: inline-block;
-  margin: 12px 0 0 4px;
+  margin: 0;
   padding: 2px 10px;
   border: 2.5px solid var(--red-ink);
   border-radius: 4px;
