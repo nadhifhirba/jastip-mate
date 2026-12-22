@@ -94,7 +94,7 @@ export function CartReceipt() {
           className={`cart__glance${over ? " is-over" : ""}${valid && total >= 10_000_000 ? " is-long" : ""}`}
         >
           <div className="cart__glance-total">
-            <dt>Total</dt>
+            <dt>Perkiraan total</dt>
             <dd>{valid ? rp(total) : dash}</dd>
           </div>
           <div>
@@ -116,6 +116,11 @@ export function CartReceipt() {
               >
                 <div className={pct >= 100 ? "meter__fill meter__fill--over" : "meter__fill"} style={{ width: `${pct}%` }} />
               </div>
+              {priceOk ? (
+                <span className="cart__basis">
+                  barang <span className="nowrap">{rp(goods)}</span> dari <span className="nowrap">{rp(limitIDR)}</span>
+                </span>
+              ) : null}
             </dd>
           </div>
         </dl>
@@ -163,6 +168,8 @@ export function CartReceipt() {
                     <input
                       className="cart__field cart__field--qty"
                       inputMode="numeric"
+                      pattern="[0-9]*"
+                      enterKeyHint="next"
                       value={l.qty}
                       aria-invalid={showQty ? true : undefined}
                       aria-describedby={showQty ? `err-q${l.id}` : undefined}
@@ -178,6 +185,7 @@ export function CartReceipt() {
                       id={i === 0 ? "cart-first" : `yen-${l.id}`}
                       className="cart__field"
                       inputMode="numeric"
+                      enterKeyHint="next"
                       placeholder="Harga"
                       value={l.yen}
                       aria-invalid={showYen ? true : undefined}
