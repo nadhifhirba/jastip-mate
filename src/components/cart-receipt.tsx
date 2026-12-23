@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Check, Copy, Plus, Trash2 } from "lucide-react";
 import { DUTY_FREE_USD, USD_TO_IDR, roundNota, taxFromUSD } from "@/lib/tax";
 import { parseAmount, rp, typeAmount, NBSP } from "@/lib/fmt";
@@ -17,6 +17,32 @@ const START: Line[] = [
   { id: 1, name: "Kamera instax mini 12", qty: "1", yen: "9.980" },
   { id: 2, name: "Film instax mini isi 20", qty: "2", yen: "2.100" },
 ];
+
+function NameField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={ref}
+      id={id}
+      className="cart__name"
+      rows={1}
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, " "))}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.preventDefault();
+      }}
+      placeholder="Nama barang"
+      autoComplete="off"
+      enterKeyHint="next"
+    />
+  );
+}
 
 export function focusCart() {
   document.getElementById("cart-first")?.focus();
@@ -153,14 +179,7 @@ export function CartReceipt() {
                   <label className="sr-only" htmlFor={`name-${l.id}`}>
                     Nama barang {i + 1}
                   </label>
-                  <input
-                    id={`name-${l.id}`}
-                    className="cart__name"
-                    value={l.name}
-                    onChange={(e) => patch(l.id, { name: e.target.value })}
-                    placeholder="Nama barang"
-                    autoComplete="off"
-                  />
+                  <NameField id={`name-${l.id}`} value={l.name} onChange={(name) => patch(l.id, { name })} />
                   <label className="cart__qty">
                     <span className="sr-only">Jumlah {l.name || `barang ${i + 1}`}</span>
                     <span className="cart__tag" aria-hidden="true">Jml</span>
@@ -232,7 +251,7 @@ export function CartReceipt() {
         <div className="cart__tear" aria-hidden="true" />
 
         <dl className="cart__sum">
-          <div className="cart__row">
+          <div className="cart__row cart__row--read">
             <dt>Subtotal</dt>
             <dd>
               ¥{NBSP}
@@ -268,7 +287,7 @@ export function CartReceipt() {
               </dd>
             </div>
           )}
-          <div className="cart__row">
+          <div className="cart__row cart__row--read">
             <dt>Harga barang</dt>
             <dd>{priceOk ? rp(goods) : dash}</dd>
           </div>
@@ -299,7 +318,7 @@ export function CartReceipt() {
             </div>
           )}
           {valid && total > exact && (
-            <div className="cart__row">
+            <div className="cart__row cart__row--read">
               <dt>Pembulatan ke Rp{NBSP}1.000</dt>
               <dd>{rp(total - exact)}</dd>
             </div>
