@@ -1,16 +1,10 @@
 import type { Metadata } from 'next';
 
-import { Mark, Wordmark } from '@/components/logo';
-
 export const metadata: Metadata = { title: 'Sedang offline' };
 
 export default function OfflinePage() {
   return (
     <main className="offline-page">
-      <div className="offline-brand">
-        <Mark className="offline-mark" />
-        <Wordmark className="offline-word" title="Titip" />
-      </div>
       <h1>Kamu sedang offline</h1>
       <p>
         Titip butuh sinyal untuk memuat data baru. Halaman yang sudah pernah kamu buka di ponsel ini masih bisa

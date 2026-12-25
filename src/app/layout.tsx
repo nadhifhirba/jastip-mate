@@ -39,7 +39,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <div className="strip-top">
           <div className="wrap strip-top__inner">
             <Link href="/" className="mark-link" aria-label="Titip, ke beranda">
-              <Mark className="head__mark" />
               <Wordmark className="wordmark" />
             </Link>
             <TopLinks />

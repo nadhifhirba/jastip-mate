@@ -154,14 +154,8 @@ a {
 
 .wordmark {
   display: block;
-  height: 29px;
+  height: 38px;
   width: auto;
-}
-.head__mark {
-  display: block;
-  flex: none;
-  width: 32px;
-  height: 32px;
 }
 .foot__mark {
   flex: none;
@@ -1565,20 +1559,6 @@ body {
   width: 40px;
   height: 40px;
   margin-bottom: 12px;
-}
-.offline-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 28px;
-}
-.offline-mark {
-  width: 40px;
-  height: 40px;
-}
-.offline-word {
-  height: 32px;
-  width: auto;
 }
 
 .cart__cols {
